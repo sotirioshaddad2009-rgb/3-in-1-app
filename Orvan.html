@@ -1034,6 +1034,7 @@ function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrder
   if(b=e.target.closest('[data-acdel]')){const ac=S.accounts.find(x=>x.id===b.dataset.acdel);confirmSheet(bi('حذف حساب زبون','Remove customer account'),esc(ac.name)+' · '+esc(ac.phone),bi('حذف','Remove'),()=>{S.accounts=S.accounts.filter(x=>x.id!==ac.id);if(S.user&&S.user.id===ac.id)S.user=null;logA('admin','account removed '+ac.name);save();head();toast(bi('تم الحذف','Removed'));draw()});return}
   if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);ac.phash='';logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
   if(e.target.closest('[data-cl-test]')){const s=P.querySelector('#cstat');s.textContent='…';cf('/rest/v1/app_config?select=key&limit=1',{auth:false}).then(r=>{s.textContent=r.ok?bi('متصل ✓','Connected ✓'):r.net?bi('لا يوجد اتصال','Unreachable'):bi('خطأ '+r.status,'Error '+r.status);s.style.color=r.ok?'var(--ok)':'var(--bad)'});return}
+  if(e.target.closest('[data-vs-refresh]')){VS=null;VSerr='';draw();return}
   if(e.target.closest('[data-cl-in]')){loginSheet(()=>draw());return}
   if(e.target.closest('[data-cl-orders]')){toast(bi('جارٍ التحديث…','Refreshing…'));cloudLoadOrders().then(r=>{toast(r.ok?bi('تم: '+COrd.length+' طلب','Loaded '+COrd.length+' orders'):bi('تعذّر التحديث','Could not refresh'));draw()});return}
   if(e.target.closest('[data-cl-up]')){toast(bi('جارٍ الرفع…','Uploading…'));cloudUpload((n,t0)=>{}).then(r=>{toast(r.ok?bi('تم رفع '+r.n+' مكان','Uploaded '+r.n+' places'):bi('فشل الرفع بعد '+r.n,'Upload failed after '+r.n));logA('admin','cloud upload '+r.n)});return}
@@ -1089,6 +1090,36 @@ const ordersAll=()=>{const m=new Map();COrd.forEach(o=>m.set(o.id,o));S.orders.f
 async function cloudUpload(prog){const rows=R.map(r=>({k:r.k,city:r.city,area:r.area||null,listing_only:!r.items.length,active:!(S.hidden&&S.hidden[r.k]),data:r,updated_at:new Date().toISOString()}));let n=0;
  for(let i=0;i<rows.length;i+=50){const r=await cf('/rest/v1/restaurants?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows.slice(i,i+50)});if(!r.ok)return {ok:false,n,status:r.status,net:r.net};n+=Math.min(50,rows.length-i);prog&&prog(n,rows.length)}return {ok:true,n}}
 async function cloudDownload(){const out=[];for(let off=0;;off+=200){const r=await cf('/rest/v1/restaurants?select=data&order=k&limit=200&offset='+off);if(!r.ok)return {ok:false};out.push(...r.data.map(x=>x.data));if(r.data.length<200)break}return {ok:true,rows:out}}
+
+/* ================= visitors analytics ================= */
+function vid(){try{let v=localStorage.getItem('orvan_vid');if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem('orvan_vid',v)}return v}catch(e){return null}}
+async function trackVisit(){const v=vid();if(!v)return;try{if(sessionStorage.getItem('orvan_tv'))return;if(Date.now()-(+localStorage.getItem('orvan_tl')||0)<30*60*1000){sessionStorage.setItem('orvan_tv','1');return}}catch(e){}
+ const ua=navigator.userAgent||'',pf=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)?'ios':/windows|macintosh|linux|cros/i.test(ua)?'desktop':'other';
+ const r=await cf('/rest/v1/rpc/track_visit',{method:'POST',auth:false,body:{p_visitor:v,p_lang:S.lang||'ar',p_platform:pf}});if(r.ok){try{sessionStorage.setItem('orvan_tv','1');localStorage.setItem('orvan_tl',String(Date.now()))}catch(e){}}}
+let VS=null,VSerr='',VSload=false;
+async function loadVisits(){if(VSload)return;VSload=true;const r=await cf('/rest/v1/rpc/visit_stats',{method:'POST',body:{tz:'Asia/Amman'}});VSload=false;if(r.ok&&r.data){VS=r.data;VSerr=''}else VSerr=r.net?'net':String(r.status);const P=document.querySelector('.page[data-own]');if(P&&OTAB==='vs'&&P._draw)P._draw()}
+function oVisits(){const c=S.cloud;
+ if(!c||c.role!=='owner')return `<p class="note">${bi('إحصائيات الزوار تُجمع في السحابة. سجّل الدخول بحساب المالك لعرضها.','Visitor statistics are collected in the cloud. Sign in with the owner account to see them.')}</p>${c?'':`<button class="btn sm lapis" style="width:100%" data-cl-in>${bi('تسجيل الدخول','Sign in')}</button>`}`;
+ if(!VS){if(!VSerr)loadVisits();return VSerr?`<p class="empty">${bi('تعذّر تحميل الإحصائيات ('+VSerr+')','Could not load statistics ('+VSerr+')')}</p><button class="btn sm lapis" style="width:100%" data-vs-refresh>${bi('إعادة المحاولة','Try again')}</button>`:`<p class="empty">${bi('جارٍ التحميل…','Loading…')}</p>`}
+ const s=VS,hr=s.hourly||[],now=+new Date().toLocaleString('en-US',{timeZone:'Asia/Amman',hour:'numeric',hour12:false})%24;
+ const mxT=Math.max(1,...hr.map(x=>x.today_unique)),avg=hr.map(x=>x.m30_opens/30),mxA=Math.max(.01,...avg),pk=avg.indexOf(Math.max(...avg));
+ const dly=s.daily||[],mxD=Math.max(1,...dly.map(x=>x.unique));
+ const pad=h=>String(h).padStart(2,'0')+':00';
+ const bars=(vals,mx,hi,lab)=>vals.map((v,i)=>`<rect class="bar" style="--k:${i}" x="${i*10+1}" y="${44-40*v/mx}" width="8" height="${Math.max(v?2:0,40*v/mx)}" rx="3" fill="${i===hi?'var(--lapis)':'var(--mist-2,#ddd)'}"/>${lab(i)?`<text x="${i*10+5}" y="55" text-anchor="middle" font-size="7" fill="var(--ink-3)">${i}</text>`:''}`).join('');
+ const split=(o,names)=>{const t0=Object.values(o).reduce((x,y)=>x+y,0)||1;return Object.entries(o).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<div class="line"><span>${names[k]||k}</span><b class="num">${v} · ${Math.round(100*v/t0)}%</b></div><div class="pbar"><i style="width:${Math.round(100*v/t0)}%"></i></div>`).join('')||`<p class="note">${t('noData')}</p>`};
+ const perU=s.unique_today?(s.opens_today/s.unique_today).toFixed(1):'—';
+ return `<div class="tiles" style="margin-top:0">${tile(s.live_5m,bi('متصل الآن (٥ د)','Live now (5 min)'),'style="background:var(--ok-soft)"')}${tile(s.unique_total,bi('زوار فريدون (الكل)','Unique visitors (all)'))}${tile(s.unique_today,bi('زوار اليوم','Visitors today'))}</div>
+ <div class="tiles">${tile(s.unique_7d,bi('آخر ٧ أيام','Last 7 days'))}${tile(s.unique_30d,bi('آخر ٣٠ يوماً','Last 30 days'))}${tile(s.opens_today,bi('مرات الفتح اليوم','Opens today'))}</div>
+ <div class="tiles">${tile(s.new_today,bi('جدد اليوم','New today'))}${tile(s.returning_today,bi('عائدون اليوم','Returning today'))}${tile(perU,bi('فتحات لكل زائر','Opens per visitor'))}</div>
+ <div class="card" style="margin-top:12px"><h5>${bi('المستخدمون في كل ساعة — اليوم','Users per hour — today')}</h5><svg class="stat-bars" viewBox="0 0 240 60" style="width:100%">${bars(hr.map(x=>x.today_unique),mxT,now,i=>i%3===0)}</svg>
+  <div class="line"><span>${bi('الساعة الحالية','Current hour')} (${pad(now)})</span><b class="num">${(hr[now]||{}).today_unique||0}</b></div></div>
+ <div class="card"><h5>${bi('أوقات الذروة — متوسط ٣٠ يوماً','Peak times — 30-day average')}</h5><svg class="stat-bars" viewBox="0 0 240 60" style="width:100%">${bars(avg,mxA,pk,i=>i%3===0)}</svg>
+  <div class="line"><span>${bi('ساعة الذروة','Busiest hour')}</span><b class="num">${avg[pk]>0?pad(pk)+' · '+avg[pk].toFixed(1)+' '+bi('فتحة/يوم','opens/day'):'—'}</b></div></div>
+ <div class="card"><h5>${bi('زوار فريدون يومياً — ٣٠ يوماً','Unique visitors per day — 30 days')}</h5><svg class="stat-bars" viewBox="0 0 300 60" style="width:100%">${dly.map((d,i)=>`<rect class="bar" style="--k:${i}" x="${i*10}" y="${46-42*d.unique/mxD}" width="8" height="${Math.max(d.unique?2:0,42*d.unique/mxD)}" rx="3" fill="${i===dly.length-1?'var(--lapis)':'var(--mist-2,#ddd)'}"/>${i%5===0?`<text x="${i*10+4}" y="57" text-anchor="middle" font-size="7" fill="var(--ink-3)">${new Date(d.day).getDate()}</text>`:''}`).join('')}</svg></div>
+ <div class="card"><h5>${bi('الجهاز','Device')}</h5>${split(s.platform||{},{android:'Android',ios:'iPhone / iPad',desktop:bi('حاسوب','Desktop'),other:bi('أخرى','Other')})}</div>
+ <div class="card"><h5>${bi('اللغة','Language')}</h5>${split(s.lang||{},{ar:'العربية',en:'English'})}</div>
+ <button class="btn sm ghost" style="width:100%" data-vs-refresh>${bi('تحديث','Refresh')}</button>
+ <p class="note" style="margin-top:10px">${bi('كل جهاز يُحسب مرة واحدة (معرّف مجهول على الجهاز). فتح التطبيق يُسجَّل مرة كل ٣٠ دقيقة كحدٍّ أدنى. التوقيت: عمّان.','Each device is counted once (an anonymous ID on the device). An app open is logged at most once per 30 minutes. Times are Amman time.')} ${bi('آخر تحديث','Updated')}: ${new Date(s.generated_at).toLocaleTimeString(L()==='en'?'en-GB':'ar-JO',{hour:'2-digit',minute:'2-digit'})}</p>`}
 function oCloud(){const c=S.cloud,own=c&&c.role==='owner';const ref=CLOUD.url.replace('https://','').split('.')[0];
  return `<div class="card"><div class="line"><span>${bi('المشروع','Project')}</span><b dir="ltr" class="num">${ref}</b></div>
   <div class="line"><span>${bi('الحالة','Status')}</span><b id="cstat">${bi('اضغط اختبار','Tap test')}</b></div>
@@ -1150,12 +1181,13 @@ const OSEC={
  pj:['🗂️',['المشروع','Project'],['نظرة شاملة وتحكم','Overview & controls'],()=>oProject()],
  se:['⚙️',['الإعدادات','Settings'],['الرسوم، الرمز، الصور','Fees, PIN, photos'],()=>oSettings()],
  cl:['🧹',['التنظيف','Clean-up'],['احذف ما لا تريده','Delete what you don’t want'],()=>oClean()],
+ vs:['👁️',['الزوار','Visitors'],['مَن فتح التطبيق وبأي ساعة','Who opened the app & when'],()=>oVisits()],
  cd:['☁️',['السحابة','Cloud'],['Supabase والمزامنة','Supabase & sync'],()=>oCloud()],
  lg:['📜',['السجل','Activity log'],['آخر الأحداث','Recent activity'],()=>oLog()]};
 function oMenu(){const live=S.orders.filter(o=>o.status==='live').length,nw=S.partners.filter(p=>!p.st||p.st==='new').length;const bd={or:live,pa:nw};
  const tl=k=>{const s=OSEC[k];return `<button class="otile" data-ot="${k}"><span class="ic">${s[0]}</span><b>${bi(s[1][0],s[1][1])}</b><small>${bi(s[2][0],s[2][1])}</small>${bd[k]?`<span class="nb">${bd[k]}</span>`:''}</button>`};
  const grp=(h,ks)=>`<h6>${h}</h6><div class="ogrid">${ks.map(tl).join('')}</div>`;
- return `<div class="omenu">${grp(bi('العمل','Business'),['ov','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','cd','se','cl','lg'])}</div>`}
+ return `<div class="omenu">${grp(bi('العمل','Business'),['ov','vs','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','cd','se','cl','lg'])}</div>`}
 
 const TL={oStats:['الإحصائيات','Statistics'],oProject:['المشروع','Project']};
 let OD='all',OQ='',SP='w',SM='n';
@@ -1359,5 +1391,6 @@ if(!S.lang)S.lang='ar';theme();proGift();
 idb().then(loadPhotos).then(()=>{renderAll();tick()});
 renderAll();
 if(S.cloud&&S.cloud.refresh)cloudRefresh();
+trackVisit();
 intro(I=>welcome(I));
 </script>

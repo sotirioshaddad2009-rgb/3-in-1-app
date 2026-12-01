@@ -88,3 +88,6 @@ alter table public.orders drop constraint if exists orders_restaurant_k_fkey;
 create policy "customer cancels own live order" on public.orders for update using (user_id = auth.uid() and status = 'live') with check (user_id = auth.uid() and status = 'cancelled');
 -- Edge Function `orvan-auth` (see orvan-auth.ts): phone signup without email confirmation + owner password reset.
 -- To make someone an owner: update public.profiles set role = 'owner' where phone = '07XXXXXXXX';
+
+-- visitor analytics (applied): tables visitors/visits, RPC track_visit (anon), visit_stats (owner only).
+-- See migration `orvan_visitor_analytics` in the project.
