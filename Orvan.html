@@ -916,7 +916,7 @@ setInterval(tick,5000);document.addEventListener('visibilitychange',()=>{if(!doc
 function badge(){const n=S.orders.filter(o=>o.status==='live').length;const b=$('#oBd');b.hidden=!n;b.textContent=n}
 const clock=ms=>new Date(ms).toLocaleTimeString(L()==='en'?'en-GB':'ar-JO',{hour:'numeric',minute:'2-digit'});
 function openTrack(id,from){$$('.page[data-trk]').forEach(p=>p.remove());const P=page(`<div class="wrap">${ph(t('track'))}<div id="tbody"></div></div>`,from,{trk:id});drawTrack(P);
- P.addEventListener('click',e=>{if(e.target.closest('#cancelO')){const o=S.orders.find(x=>x.id===id);if(stageOf(o)===0){o.status='cancelled';cloudStatus(o.id,'cancelled');if(o.red)S.pts+=o.red*100;logA('cancel',o.id);save();badge();head();toast(t('cancelled'));drawTrack(P)}else toast(t('cancelOnly'))}
+ P.addEventListener('click',e=>{if(e.target.closest('#cancelO')){const o=S.orders.find(x=>x.id===id);if(stageOf(o)===0){o.status='cancelled';cloudStatus(o.id,'cancelled',true);if(o.red)S.pts+=o.red*100;logA('cancel',o.id);save();badge();head();toast(t('cancelled'));drawTrack(P)}else toast(t('cancelOnly'))}
   if(e.target.closest('[data-demo]'))toast(t('demoDriver'))})}
 function drawTrack(P){const o=S.orders.find(x=>x.id===P.dataset.trk);if(!o)return;const r=rest(o.r),now=Date.now(),s=stageOf(o);
  const prog=s<0?0:Math.min(1,(now-o.at)/(o.t3-o.at));const left=Math.max(0,Math.ceil((o.t3-now)/6e4));const drv=o.driver[L()==='en'?1:0];
@@ -1019,11 +1019,64 @@ function openPartner(){const P=subPage(t('partnerT'),`<div class="stack"><label 
   if(e.target.closest('#pSend')){const n=P.querySelector('#pN'),m=P.querySelector('#pM');const ok1=n.value.trim(),ok2=/^07[789]\d{7}$/.test(m.value.replace(/\D/g,''));n.classList.toggle('bad',!ok1);m.classList.toggle('bad',!ok2);if(!ok1||!ok2){toast(!ok1?t('bizName'):t('phoneBad'));return}
    logA('partner',ok1);{const pr={st:'new',n:ok1,ty,c:P.querySelector('#pC').value,a:P.querySelector('#pA').value,p:P.querySelector('#pP').value,m:m.value,t:Date.now()};S.partners.unshift(pr);cloudPartner(pr)}save();toast(t('partnerSent'));closePage(P)}}}
 let ownerIn=false,pinTry=0,pinLock=0;
-function ownerGate(){if(ownerIn){openOwner();return}const sh=sheet(t('owner'),`<div class="lang" style="margin-bottom:12px"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div><label class="fld">${t('pin')}<input id="oP" type="password" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:center;letter-spacing:.6em;font-size:22px"></label><p class="note">${t('pinHint')}</p>`,`<button class="btn lapis" id="oGo">${t('continue')}</button>`);
- sh.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();renderAll();sh.close();ownerGate()}});
- const go=()=>{if(Date.now()<pinLock){toast(bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds'));return}if(sh.querySelector('#oP').value===S.owner.pin){ownerIn=true;sh.close();openOwner()}else{pinTry++;if(pinTry>=5){pinLock=Date.now()+30000;pinTry=0}sh.querySelector('#oP').classList.add('bad');toast(t('wrongPin'))}};sh.querySelector('#oGo').onclick=go;sh.querySelector('#oP').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>sh.querySelector('#oP').focus(),300)}
+const ownerOK=()=>!!(S.ownerSess&&S.ownerSess.role==='owner'&&S.ownerSess.token);
+const COMMON_PW=['password','12345678','qwerty','letmein','admin','orvan','welcome','iloveyou','123456789','11111111','abc123'];
+function pwCheck(p){const c={len:p.length>=12,low:/[a-z]/.test(p),up:/[A-Z]/.test(p),num:/\d/.test(p),sym:/[^A-Za-z0-9]/.test(p),common:!COMMON_PW.some(w=>p.toLowerCase().includes(w)),rep:!/(.)\1{3,}/.test(p)};const score=[c.len,c.low,c.up,c.num,c.sym].filter(Boolean).length+(p.length>=16?1:0)-(c.common&&c.rep?0:2);return {c,score:Math.max(0,score),ok:c.len&&c.low&&c.up&&c.num&&c.sym&&c.common&&c.rep}}
+const pwMeter=p=>{const r=pwCheck(p),n=Math.min(6,r.score),lv=!p?'':n<=2?bi('ضعيفة','Weak'):n<=4?bi('متوسطة','Fair'):n===5?bi('قوية','Strong'):bi('ممتازة','Excellent');const col=n<=2?'var(--bad)':n<=4?'#E0A100':'var(--ok)';
+ return `<div style="display:flex;gap:4px;margin:6px 0 4px">${[1,2,3,4,5,6].map(i=>`<i style="flex:1;height:5px;border-radius:9px;background:${i<=n&&p?col:'var(--mist-2,#e6e6ee)'}"></i>`).join('')}</div><div class="note" style="margin:0;display:flex;justify-content:space-between"><span>${lv}</span><span>${[[r.c.len,bi('١٢+ حرفاً','12+ chars')],[r.c.up&&r.c.low,bi('كبير وصغير','Aa')],[r.c.num,bi('رقم','0-9')],[r.c.sym,bi('رمز','#!')]].map(([ok,l])=>`<span style="color:${ok?'var(--ok)':'var(--ink-3)'}">${ok?'✓':'•'} ${l}</span>`).join(' ')}</span></div>`};
+async function ownerAuto(){if(!S.ownerSess||!S.ownerSess.refresh)return false;const r=await cloudRefresh(true);if(r==='net')return ownerOK();if(!r)return false;
+ const p=await cf('/rest/v1/profiles?select=role&id=eq.'+S.ownerSess.uid,{own:true});if(p.ok&&p.data&&p.data[0]&&p.data[0].role==='owner'){S.ownerSess.role='owner';save();return true}if(p.net)return ownerOK();S.ownerSess=null;save();return false}
+function ownerGate(after){(async()=>{if(ownerOK()&&await ownerAuto()){after?after():openOwner();return}ownerSheet(after)})()}
+let ownTry=0,ownLock=0;
+function ownerSheet(after){let mode='in',needKey=false,busy=false,msg='';const keep={};
+ const sh=sheet(bi('دخول المالك','Owner access'),'<div id="oaBody"></div>');
+ const draw=()=>{['oEm','oPw','oKey'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});
+  sh.querySelector('#oaBody').innerHTML=`<div class="stack"><div class="lang"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div>
+  <div class="seg"><button data-om="in" aria-pressed="${mode==='in'}">${bi('تسجيل الدخول','Sign in')}</button><button data-om="up" aria-pressed="${mode==='up'}">${bi('التسجيل كمالك','Register as owner')}</button></div>
+  <label class="fld">${bi('البريد الإلكتروني','Email')}<input id="oEm" type="email" dir="ltr" autocomplete="username" inputmode="email"></label>
+  <label class="fld">${mode==='up'?bi('كلمة مرور جديدة','New password'):bi('كلمة المرور','Password')}<span class="pwrow"><input id="oPw" type="password" dir="ltr" autocomplete="${mode==='up'?'new-password':'current-password'}" style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>
+  ${mode==='up'?`<div id="oMeter">${pwMeter('')}</div>`:''}
+  ${mode==='up'||needKey?`<label class="fld">${bi('مفتاح الإعداد (مرة واحدة)','Setup key (one time)')}<input id="oKey" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="ORV-XXXXX-XXXXX-XXXXX-XXXXX"></label>`:''}
+  ${msg?`<p class="note" style="margin:0;color:var(--ink-2)">${msg}</p>`:''}
+  <button class="btn lapis" id="oaGo">${mode==='up'?bi('إنشاء حساب المالك','Create owner account'):needKey?bi('تأكيد الملكية','Claim ownership'):bi('دخول','Sign in')}</button>
+  <p class="fine" style="text-align:start">${bi('يتعرّف النظام عليك كمالك تلقائياً بعد الدخول، ويبقى الجهاز مسجّلاً.','After signing in the system recognizes you as the owner automatically and this device stays signed in.')}</p></div>`;
+  Object.entries(keep).forEach(([i,v])=>{const x=sh.querySelector('#'+i);if(x)x.value=v})};
+ draw();
+ const done=()=>{S.ownerSess.role='owner';save();sh.close();after?after():openOwner()};
+ const claim=async()=>{const key=(sh.querySelector('#oKey')||{}).value||'';const r=await cf('/functions/v1/orvan-owner',{method:'POST',own:true,body:{action:'claim',key}});
+  if(r.ok){done();return true}
+  msg=r.status===403?bi('مفتاح الإعداد أو البريد غير صحيح','Wrong setup key or email'):r.status===429?bi('محاولات كثيرة، حاول بعد ١٥ دقيقة','Too many tries — try again in 15 minutes'):r.status===409?bi('مفتاح الإعداد استُخدم مسبقاً','The setup key was already used'):r.net?bi('لا يوجد اتصال','No connection'):bi('تعذّر التأكيد','Could not confirm');needKey=true;draw();return false};
+ const sess=d=>{S.ownerSess={token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email:d.user.email,role:''}};
+ sh.addEventListener('input',e=>{if(e.target.id==='oPw'&&mode==='up'){sh.querySelector('#oMeter').innerHTML=pwMeter(e.target.value)}});
+ sh.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=sh.querySelector('#oaGo');g&&g.click()}});
+ sh.addEventListener('click',async e=>{let b;
+  if(b=e.target.closest('[data-lang]')){S.lang=b.dataset.lang;save();renderAll();draw();return}
+  if(b=e.target.closest('[data-om]')){mode=b.dataset.om;needKey=false;msg='';draw();return}
+  if(e.target.closest('[data-showpw]')){const i=sh.querySelector('#oPw');i.type=i.type==='password'?'text':'password';return}
+  if(!e.target.closest('#oaGo')||busy)return;
+  if(Date.now()<ownLock){msg=bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds');draw();return}
+  const em=sh.querySelector('#oEm').value.trim().toLowerCase(),pw=sh.querySelector('#oPw').value;
+  if(!/^\S+@\S+\.\S+$/.test(em)){msg=bi('أدخل بريداً صحيحاً','Enter a valid email');draw();return}
+  busy=true;try{
+   if(mode==='up'){if(!pwCheck(pw).ok){msg=bi('كلمة المرور ضعيفة: ١٢ حرفاً على الأقل مع حرف كبير وصغير ورقم ورمز.','Password too weak: 12+ characters with upper and lower case, a number and a symbol.');draw();return}
+    const key=(sh.querySelector('#oKey')||{}).value||'';if(key.trim().length<8){msg=bi('أدخل مفتاح الإعداد','Enter the setup key');draw();return}
+    const r=await cf('/auth/v1/signup',{method:'POST',auth:false,body:{email:em,password:pw}});
+    if(!r.ok){msg=r.net?bi('لا يوجد اتصال','No connection'):/registered|exists/i.test(JSON.stringify(r.data))?bi('هذا البريد مسجّل، استخدم تسجيل الدخول','This email is registered — use Sign in'):bi('تعذّر إنشاء الحساب','Could not create the account');draw();return}
+    if(r.data&&r.data.access_token){sess(r.data);await claim();return}
+    mode='in';needKey=true;msg=bi('أرسلنا رسالة تأكيد إلى بريدك. أكّدها ثم سجّل الدخول وأدخل مفتاح الإعداد.','We sent a confirmation email. Confirm it, then sign in and enter the setup key.');draw();return}
+   // sign in
+   const r=await cf('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:em,password:pw}});
+   if(!r.ok||!r.data.access_token){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}msg=r.net?bi('لا يوجد اتصال','No connection'):bi('البريد أو كلمة المرور غير صحيحة','Wrong email or password');draw();return}
+   ownTry=0;sess(r.data);
+   if(needKey&&sh.querySelector('#oKey')&&sh.querySelector('#oKey').value.trim()){await claim();return}
+   const p=await cf('/rest/v1/profiles?select=role&id=eq.'+S.ownerSess.uid,{own:true});
+   if(p.ok&&p.data&&p.data[0]&&p.data[0].role==='owner'){done();return}
+   S.ownerSess=null;sessTmp=r.data;needKey=true;msg=bi('هذا الحساب ليس مالكاً بعد. أدخل مفتاح الإعداد لتأكيد الملكية.','This account is not the owner yet. Enter the setup key to claim ownership.');draw()}
+  finally{busy=false}});
+ let sessTmp=null;
+ const _claim=claim;}
 let OTAB=null;
-function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrders();const P=page(`<div class="wrap">${ph(t('ownerT'),`<button class="olang" data-olang>${L()==='en'?'ع':'EN'}</button>`)}<div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
+function openOwner(){OTAB=null;if(ownerOK())cloudLoadOrders();const P=page(`<div class="wrap">${ph(t('ownerT'),`<button class="olang" data-olang>${L()==='en'?'ع':'EN'}</button>`)}<div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
  const draw=()=>{const B=P.querySelector('#obd2'),y=P.scrollTop;if(!OTAB){B.innerHTML=oMenu();return}const s=OSEC[OTAB];B.innerHTML=`<div class="osec-h"><button class="bk" data-omenu>${L()==='en'?'‹ Menu':'‹ القائمة'}</button><h2>${s[0]} ${bi(s[1][0],s[1][1])}</h2></div>`+s[3]()};draw();P._draw=draw;
  P.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-ot]')){OTAB=b.dataset.ot;draw();return}
@@ -1035,7 +1088,7 @@ function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrder
   if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);ac.phash='';logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
   if(e.target.closest('[data-cl-test]')){const s=P.querySelector('#cstat');s.textContent='…';cf('/rest/v1/app_config?select=key&limit=1',{auth:false}).then(r=>{s.textContent=r.ok?bi('متصل ✓','Connected ✓'):r.net?bi('لا يوجد اتصال','Unreachable'):bi('خطأ '+r.status,'Error '+r.status);s.style.color=r.ok?'var(--ok)':'var(--bad)'});return}
   if(e.target.closest('[data-vs-refresh]')){VS=null;VSerr='';draw();return}
-  if(e.target.closest('[data-cl-in]')){loginSheet(()=>draw());return}
+  if(e.target.closest('[data-cl-in]')){ownerSheet(()=>draw());return}
   if(e.target.closest('[data-cl-orders]')){toast(bi('جارٍ التحديث…','Refreshing…'));cloudLoadOrders().then(r=>{toast(r.ok?bi('تم: '+COrd.length+' طلب','Loaded '+COrd.length+' orders'):bi('تعذّر التحديث','Could not refresh'));draw()});return}
   if(e.target.closest('[data-cl-up]')){toast(bi('جارٍ الرفع…','Uploading…'));cloudUpload((n,t0)=>{}).then(r=>{toast(r.ok?bi('تم رفع '+r.n+' مكان','Uploaded '+r.n+' places'):bi('فشل الرفع بعد '+r.n,'Upload failed after '+r.n));logA('admin','cloud upload '+r.n)});return}
   if(e.target.closest('[data-cl-down]')){confirmSheet(bi('استرجاع من السحابة','Restore from cloud'),bi('سيستبدل قائمة الأماكن على هذا الجهاز بنسخة السحابة.','This replaces the places on this device with the cloud copy.'),bi('استرجاع','Restore'),()=>{cloudDownload().then(r=>{if(!r.ok||!r.rows.length){toast(bi('لا توجد بيانات','No cloud data'));return}R=r.rows;saveDB();home();toast(bi('تم استرجاع '+R.length,'Restored '+R.length));draw()})},false);return}
@@ -1048,8 +1101,8 @@ function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrder
   if(e.target.closest('[data-demo]')){S.demo=!S.demo;save();draw();return}
   if(e.target.closest('[data-hidelo]')){S.hideLo=!S.hideLo;logA('admin','listing-only '+(S.hideLo?'hidden':'shown'));save();home();draw();return}
   if(e.target.closest('[data-sexp]')){exportStats();return}
-  if(b=e.target.closest('[data-odone]')){const o=ordersAll().find(x=>x.id===b.dataset.odone);const n=Date.now();o.t1=Math.min(o.t1,n-2);o.t2=Math.min(o.t2,n-1);o.t3=n;if(!S.orders.includes(o)){o.status='done'}cloudStatus(o.id,'done');logA('admin','delivered '+o.id);tick();draw();return}
-  if(b=e.target.closest('[data-ocan]')){const o=ordersAll().find(x=>x.id===b.dataset.ocan);o.status='cancelled';cloudStatus(o.id,'cancelled');if(o.red)S.pts+=o.red*100;logA('cancel',o.id+' (admin)');save();badge();head();draw();return}
+  if(b=e.target.closest('[data-odone]')){const o=ordersAll().find(x=>x.id===b.dataset.odone);const n=Date.now();o.t1=Math.min(o.t1,n-2);o.t2=Math.min(o.t2,n-1);o.t3=n;if(!S.orders.includes(o)){o.status='done'}cloudStatus(o.id,'done',true);logA('admin','delivered '+o.id);tick();draw();return}
+  if(b=e.target.closest('[data-ocan]')){const o=ordersAll().find(x=>x.id===b.dataset.ocan);o.status='cancelled';cloudStatus(o.id,'cancelled',true);if(o.red)S.pts+=o.red*100;logA('cancel',o.id+' (admin)');save();badge();head();draw();return}
   if(e.target.closest('[data-radd]')){newRestSheet(k=>{draw();openRMgr(k)});return}
   if(e.target.closest('[data-rimp]')){importSheet(draw);return}
   if(e.target.closest('[data-rexp]')){exportCSV();return}
@@ -1062,34 +1115,34 @@ function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrder
   if(e.target.closest('#cfgSave')){const c={};P.querySelectorAll('[data-cfg]').forEach(x=>{const v=parseFloat(x.value);if(!isNaN(v)&&v>=0)c[x.dataset.cfg]=v});S.cfg=c;logA('cfg',Object.entries(c).filter(([k,v])=>CFGD[k]!==v).map(([k,v])=>k+'='+v).join(', ')||'defaults');save();renderAll();toast(t('sSaved'));draw();return}
   if(e.target.closest('#cfgReset')){S.cfg={};logA('cfg','defaults');save();renderAll();draw();return}
   if(e.target.closest('#phc')){clearPhotos();toast(t('photosCleared'));rerender();draw();return}
-  if(e.target.closest('#npS')){const v=P.querySelector('#np').value;if(/^\d{4}$/.test(v)){S.owner.pin=v;logA('admin','PIN changed');save();toast(t('saved'))}else toast(t('newPin'));return}
-  if(e.target.closest('#oOut')){ownerIn=false;closePage(P)}});
+  if(e.target.closest('#npS')){const v=P.querySelector('#np2').value;if(!pwCheck(v).ok){toast(bi('كلمة المرور ضعيفة','Password too weak'));return}cf('/auth/v1/user',{method:'PUT',own:true,body:{password:v}}).then(r=>{toast(r.ok?bi('تم تغيير كلمة المرور','Password changed'):bi('تعذّر التغيير','Could not change'));if(r.ok){P.querySelector('#np2').value='';logA('admin','owner password changed')}});return}
+  if(e.target.closest('#oOut')){ownerIn=false;S.ownerSess=null;COrd=[];VS=null;save();closePage(P)}});
  P.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ck!=null){CK[e.target.dataset.ck]=e.target.checked;if(e.target.type==='checkbox'&&e.target.dataset.ck){}return}if(e.target.dataset&&e.target.dataset.clf){CLF[e.target.dataset.clf]=e.target.value;draw();return}if(e.target.dataset&&e.target.dataset.cld){CK.days=+e.target.value;draw();return}if(e.target.id==='orf'){ORF=e.target.value;draw();return}if(e.target.id==='phm'){S.photoMode=e.target.checked;logA('admin','photo mode '+(S.photoMode?'on':'off'));save();rerender()}});
- P.addEventListener('input',e=>{if(e.target.id==='clq'){CLF.q=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#clq');q.focus();q.setSelectionRange(c,c);return}
+ P.addEventListener('input',e=>{if(e.target.id==='np2'){P.querySelector('#np2m').innerHTML=pwMeter(e.target.value);return}if(e.target.id==='clq'){CLF.q=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#clq');q.focus();q.setSelectionRange(c,c);return}
   if(e.target.id==='oqs'){OQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#oqs');q.focus();q.setSelectionRange(c,c);return}
   if(e.target.id==='rq'){RQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#rq');q.focus();q.setSelectionRange(c,c)}})}
 let OF='all',RQ='';
 /* ================= cloud (Supabase) ================= */
 const CLOUD={url:'https://pvslxbiaqpxcxwkusjry.supabase.co',key:'sb_publishable__kFqf_qOaIneaeZzbx_9oQ_Wj4YrWy0'};
 let COrd=[];
-async function cf(path,{method='GET',body,headers={},auth=true,retry=true}={}){try{const h={apikey:CLOUD.key,'Content-Type':'application/json',...headers};h.Authorization='Bearer '+((auth&&S.cloud&&S.cloud.token)||CLOUD.key);
+async function cf(path,{method='GET',body,headers={},auth=true,retry=true,own=false}={}){try{const sess=own?S.ownerSess:S.cloud;const h={apikey:CLOUD.key,'Content-Type':'application/json',...headers};h.Authorization='Bearer '+((auth&&sess&&sess.token)||CLOUD.key);
  let r=await fetch(CLOUD.url+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)});
- if(r.status===401&&auth&&retry&&S.cloud&&S.cloud.refresh&&await cloudRefresh()){h.Authorization='Bearer '+S.cloud.token;r=await fetch(CLOUD.url+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)})}
+ if(r.status===401&&auth&&retry&&sess&&sess.refresh&&await cloudRefresh(own)===true){h.Authorization='Bearer '+(own?S.ownerSess:S.cloud).token;r=await fetch(CLOUD.url+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)})}
  let d=null;try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d}}catch(e){return {ok:false,status:0,data:null,net:true}}}
-async function cloudRefresh(){const r=await cf('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:S.cloud.refresh},auth:false});if(!r.ok||!r.data.access_token){S.cloud=null;save();return false}S.cloud.token=r.data.access_token;S.cloud.refresh=r.data.refresh_token;save();return true}
+async function cloudRefresh(own){const sess=own?S.ownerSess:S.cloud;if(!sess||!sess.refresh)return false;const r=await cf('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.refresh},auth:false});if(r.net)return 'net';if(!r.ok||!r.data.access_token){if(own)S.ownerSess=null;else S.cloud=null;save();return false}sess.token=r.data.access_token;sess.refresh=r.data.refresh_token;save();return true}
 const cloudSecret=(kind,s)=>(kind==='pat'?'k:':'p:')+s;
 async function cloudSignin(phone,secret){const r=await cf('/auth/v1/token?grant_type=password',{method:'POST',body:{email:phone+'@users.orvan.app',password:secret},auth:false});if(!r.ok||!r.data.access_token)return r;
  S.cloud={token:r.data.access_token,refresh:r.data.refresh_token,uid:r.data.user.id,phone};const p=await cf('/rest/v1/profiles?select=name,role&id=eq.'+S.cloud.uid);if(p.ok&&p.data&&p.data[0]){S.cloud.role=p.data[0].role;S.cloud.name=p.data[0].name}save();return r}
 const cloudSignup=(name,phone,email,secret)=>cf('/functions/v1/orvan-auth',{method:'POST',body:{action:'signup',name,phone,email,secret},auth:false});
 const cloudOrderRow=o=>({id:o.id,user_id:S.cloud.uid,restaurant_k:o.r,status:o.status,total:o.total,created_at:new Date(o.at).toISOString(),data:o});
 async function cloudPushOrder(o){if(!S.cloud)return;await cf('/rest/v1/orders?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:cloudOrderRow(o)})}
-async function cloudStatus(id,st){if(!S.cloud)return;await cf('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:{status:st}})}
+async function cloudStatus(id,st,own){if(!(own?S.ownerSess:S.cloud))return;await cf('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{own,method:'PATCH',headers:{Prefer:'return=minimal'},body:{status:st}})}
 async function cloudPartner(p){await cf('/rest/v1/partner_requests',{method:'POST',headers:{Prefer:'return=minimal'},auth:false,body:{data:p}})}
-async function cloudLoadOrders(){if(!S.cloud||S.cloud.role!=='owner')return {ok:false};const r=await cf('/rest/v1/orders?select=data,status&order=created_at.desc&limit=1000');if(r.ok&&Array.isArray(r.data))COrd=r.data.map(x=>Object.assign({},x.data,{status:x.status}));return r}
+async function cloudLoadOrders(){if(!ownerOK())return {ok:false};const r=await cf('/rest/v1/orders?select=data,status&order=created_at.desc&limit=1000',{own:true});if(r.ok&&Array.isArray(r.data))COrd=r.data.map(x=>Object.assign({},x.data,{status:x.status}));return r}
 const ordersAll=()=>{const m=new Map();COrd.forEach(o=>m.set(o.id,o));S.orders.forEach(o=>m.set(o.id,o));return [...m.values()].sort((x,y)=>y.at-x.at)};
 async function cloudUpload(prog){const rows=R.map(r=>({k:r.k,city:r.city,area:r.area||null,listing_only:!r.items.length,active:!(S.hidden&&S.hidden[r.k]),data:r,updated_at:new Date().toISOString()}));let n=0;
- for(let i=0;i<rows.length;i+=50){const r=await cf('/rest/v1/restaurants?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows.slice(i,i+50)});if(!r.ok)return {ok:false,n,status:r.status,net:r.net};n+=Math.min(50,rows.length-i);prog&&prog(n,rows.length)}return {ok:true,n}}
-async function cloudDownload(){const out=[];for(let off=0;;off+=200){const r=await cf('/rest/v1/restaurants?select=data&order=k&limit=200&offset='+off);if(!r.ok)return {ok:false};out.push(...r.data.map(x=>x.data));if(r.data.length<200)break}return {ok:true,rows:out}}
+ for(let i=0;i<rows.length;i+=50){const r=await cf('/rest/v1/restaurants?on_conflict=k',{own:true,method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows.slice(i,i+50)});if(!r.ok)return {ok:false,n,status:r.status,net:r.net};n+=Math.min(50,rows.length-i);prog&&prog(n,rows.length)}return {ok:true,n}}
+async function cloudDownload(){const out=[];for(let off=0;;off+=200){const r=await cf('/rest/v1/restaurants?select=data&order=k&limit=200&offset='+off,{own:true});if(!r.ok)return {ok:false};out.push(...r.data.map(x=>x.data));if(r.data.length<200)break}return {ok:true,rows:out}}
 
 /* ================= visitors analytics ================= */
 function vid(){try{let v=localStorage.getItem('orvan_vid');if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem('orvan_vid',v)}return v}catch(e){return null}}
@@ -1097,9 +1150,9 @@ async function trackVisit(){const v=vid();if(!v)return;try{if(sessionStorage.get
  const ua=navigator.userAgent||'',pf=/android/i.test(ua)?'android':/iphone|ipad|ipod/i.test(ua)?'ios':/windows|macintosh|linux|cros/i.test(ua)?'desktop':'other';
  const r=await cf('/rest/v1/rpc/track_visit',{method:'POST',auth:false,body:{p_visitor:v,p_lang:S.lang||'ar',p_platform:pf}});if(r.ok){try{sessionStorage.setItem('orvan_tv','1');localStorage.setItem('orvan_tl',String(Date.now()))}catch(e){}}}
 let VS=null,VSerr='',VSload=false;
-async function loadVisits(){if(VSload)return;VSload=true;const r=await cf('/rest/v1/rpc/visit_stats',{method:'POST',body:{tz:'Asia/Amman'}});VSload=false;if(r.ok&&r.data){VS=r.data;VSerr=''}else VSerr=r.net?'net':String(r.status);const P=document.querySelector('.page[data-own]');if(P&&OTAB==='vs'&&P._draw)P._draw()}
-function oVisits(){const c=S.cloud;
- if(!c||c.role!=='owner')return `<p class="note">${bi('إحصائيات الزوار تُجمع في السحابة. سجّل الدخول بحساب المالك لعرضها.','Visitor statistics are collected in the cloud. Sign in with the owner account to see them.')}</p>${c?'':`<button class="btn sm lapis" style="width:100%" data-cl-in>${bi('تسجيل الدخول','Sign in')}</button>`}`;
+async function loadVisits(){if(VSload)return;VSload=true;const r=await cf('/rest/v1/rpc/visit_stats',{own:true,method:'POST',body:{tz:'Asia/Amman'}});VSload=false;if(r.ok&&r.data){VS=r.data;VSerr=''}else VSerr=r.net?'net':String(r.status);const P=document.querySelector('.page[data-own]');if(P&&OTAB==='vs'&&P._draw)P._draw()}
+function oVisits(){const c=S.ownerSess;
+ if(!ownerOK())return `<p class="note">${bi('إحصائيات الزوار تُجمع في السحابة. سجّل الدخول بحساب المالك لعرضها.','Visitor statistics are collected in the cloud. Sign in with the owner account to see them.')}</p>${c?'':`<button class="btn sm lapis" style="width:100%" data-cl-in>${bi('تسجيل الدخول','Sign in')}</button>`}`;
  if(!VS){if(!VSerr)loadVisits();return VSerr?`<p class="empty">${bi('تعذّر تحميل الإحصائيات ('+VSerr+')','Could not load statistics ('+VSerr+')')}</p><button class="btn sm lapis" style="width:100%" data-vs-refresh>${bi('إعادة المحاولة','Try again')}</button>`:`<p class="empty">${bi('جارٍ التحميل…','Loading…')}</p>`}
  const s=VS,hr=s.hourly||[],now=+new Date().toLocaleString('en-US',{timeZone:'Asia/Amman',hour:'numeric',hour12:false})%24;
  const mxT=Math.max(1,...hr.map(x=>x.today_unique)),avg=hr.map(x=>x.m30_opens/30),mxA=Math.max(.01,...avg),pk=avg.indexOf(Math.max(...avg));
@@ -1120,10 +1173,10 @@ function oVisits(){const c=S.cloud;
  <div class="card"><h5>${bi('اللغة','Language')}</h5>${split(s.lang||{},{ar:'العربية',en:'English'})}</div>
  <button class="btn sm ghost" style="width:100%" data-vs-refresh>${bi('تحديث','Refresh')}</button>
  <p class="note" style="margin-top:10px">${bi('كل جهاز يُحسب مرة واحدة (معرّف مجهول على الجهاز). فتح التطبيق يُسجَّل مرة كل ٣٠ دقيقة كحدٍّ أدنى. التوقيت: عمّان.','Each device is counted once (an anonymous ID on the device). An app open is logged at most once per 30 minutes. Times are Amman time.')} ${bi('آخر تحديث','Updated')}: ${new Date(s.generated_at).toLocaleTimeString(L()==='en'?'en-GB':'ar-JO',{hour:'2-digit',minute:'2-digit'})}</p>`}
-function oCloud(){const c=S.cloud,own=c&&c.role==='owner';const ref=CLOUD.url.replace('https://','').split('.')[0];
+function oCloud(){const c=S.ownerSess,own=ownerOK();const ref=CLOUD.url.replace('https://','').split('.')[0];
  return `<div class="card"><div class="line"><span>${bi('المشروع','Project')}</span><b dir="ltr" class="num">${ref}</b></div>
   <div class="line"><span>${bi('الحالة','Status')}</span><b id="cstat">${bi('اضغط اختبار','Tap test')}</b></div>
-  <div class="line"><span>${bi('الحساب','Account')}</span><b>${c?esc(c.name||c.phone)+' · '+(own?bi('مالك','Owner'):bi('زبون','Customer')):bi('غير مسجّل في السحابة','Not signed in to cloud')}</b></div>
+  <div class="line"><span>${bi('الحساب','Account')}</span><b>${c?esc(c.email||'')+' · '+(own?bi('مالك','Owner'):'—'):bi('غير مسجّل في السحابة','Not signed in to cloud')}</b></div>
   <div class="line"><span>${bi('طلبات من السحابة','Cloud orders')}</span><b class="num">${COrd.length}</b></div>
   <button class="btn sm ghost" style="width:100%;margin-top:8px" data-cl-test>${bi('اختبار الاتصال','Test connection')}</button></div>
  ${own?`<div class="card"><h5>${bi('أدوات المالك','Owner tools')}</h5>
@@ -1370,7 +1423,7 @@ function oSettings(){const c=C();const f=(k,l,st='0.01')=>`<label class="fld">${
  <div class="card"><h5>Orvan Pro</h5><div class="grid2">${f('proM','sProM')}${f('proY','sProY')}${f('proMin','sProMin','0.5')}</div></div>
  <div class="grid2" style="margin-top:12px"><button class="btn lapis" id="cfgSave">${t('save')}</button><button class="btn ghost" id="cfgReset">${t('sReset')}</button></div>
  <div class="grp"><div class="list"><label class="lr sw" style="padding:14px 16px"><span class="t"><b>${t('photoMode')}</b><small>${t('photoModeS')}</small></span><input type="checkbox" id="phm" ${S.photoMode?'checked':''}></label><button class="lr" id="phc"><span class="t"><b>${t('resetPhotos')}</b><small class="num">${Object.keys(PH).length}</small></span></button></div></div>
- <div class="grp"><div class="stack"><label class="fld">${t('newPin')}<input id="np" inputmode="numeric" maxlength="4" dir="ltr"></label><button class="btn ghost" id="npS">${t('save')}</button><button class="btn line" id="oOut">${t('ownerOut')}</button></div></div>`}
+ <div class="grp"><div class="stack"><h5 style="margin:0">${bi('تغيير كلمة مرور المالك','Change owner password')}</h5><label class="fld"><span class="pwrow"><input id="np2" type="password" dir="ltr" autocomplete="new-password" placeholder="${bi('كلمة مرور جديدة قوية','New strong password')}" style="width:100%"></span></label><div id="np2m">${pwMeter('')}</div><button class="btn ghost" id="npS">${t('save')}</button><p class="note" style="margin:0">${bi('مسجّل كمالك:','Signed in as owner:')} <b dir="ltr">${esc((S.ownerSess&&S.ownerSess.email)||'')}</b></p><button class="btn line" id="oOut">${bi('تسجيل خروج المالك','Sign out of owner')}</button></div></div>`}
 function oLog(){const nm={order:'lgOrder',cancel:'lgCancel',partner:'lgPartner',pro:'lgPro',cfg:'lgCfg',rest:'lgRest',admin:'lgAdmin'};
  return (S.log||[]).length?`<div class="list">${S.log.slice(0,100).map(l=>`<div class="lr"><span class="t"><b>${t(nm[l.type]||'lgAdmin')}</b><small dir="auto">${esc(l.msg)}</small></span><span class="v num">${new Date(l.t).toLocaleString(L()==='en'?'en-GB':'ar-JO',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>`).join('')}</div>`:`<p class="empty">${t('noLog')}</p>`}
 function openHelp(){subPage(t('help'),[1,2,3,4].map(i=>`<details class="acc"><summary>${t('faq'+i+'q')}<span>+</span></summary><p>${t('faq'+i+'a')}</p></details>`).join(''))}
