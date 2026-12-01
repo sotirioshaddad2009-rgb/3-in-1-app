@@ -665,7 +665,7 @@ function welcome(I){const fadeI=()=>{if(I){I.style.transition='opacity .5s';I.st
  requestAnimationFrame(()=>{const sv=I.querySelector('#pen'),tg=W.querySelector('.wlogo'),a1=sv.getBoundingClientRect(),b1=tg.getBoundingClientRect();const s=b1.width/a1.width,dx=b1.left+b1.width/2-(a1.left+a1.width/2),dy=b1.top+b1.height/2-(a1.top+a1.height/2);
   I.style.transition='background .8s';I.style.background='transparent';const sm=I.querySelector('small');sm&&sm.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});
   const an=sv.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:1000,delay:120,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'});
-  an.onfinish=()=>{W.classList.add('wl-logo');I.remove();setTimeout(()=>W.classList.add('wl-tag'),80);setTimeout(()=>W.classList.add('wl-show'),520)}})}
+  an.onfinish=()=>{W.classList.add('wl-logo');I.remove();setTimeout(()=>{const tg=W.querySelector('.tagline');W.classList.add('wl-tag');if(!tg){W.classList.add('wl-show');return}typeInto(tg,52).then(()=>W.classList.add('wl-show'))},220)}})}
 let TYPING=false;
 function typeInto(el,speed=48){return new Promise(res=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push([n,n.nodeValue]);ns.forEach(([x])=>x.nodeValue='');const caret=document.createElement('i');caret.className='caret';el.appendChild(caret);let ni=0,ci=0;
  const step=()=>{while(ni<ns.length&&ci>=ns[ni][1].length){ni++;ci=0}if(ni>=ns.length){setTimeout(()=>{caret.remove();res()},380);return}ci++;ns[ni][0].nodeValue=ns[ni][1].slice(0,ci);setTimeout(step,speed)};step()})}
