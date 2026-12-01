@@ -175,6 +175,8 @@ html[lang=ar] .pbar i{transform-origin:right}@keyframes pw{from{transform:scaleX
 .pmsg.err{color:var(--bad)}.pmsg.ok{color:var(--ok)}
 .meth{display:flex;gap:6px;justify-content:center;margin-top:4px}.meth button{border:0;background:none;font:600 13px/1 var(--f);color:var(--ink-3);padding:8px 10px;border-radius:99px}.meth button[aria-pressed=true]{background:var(--mist);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pat g.on .halo,.pat .idle .dt,.pat.bad{animation:none}}
+.welcome .art{flex:none;min-height:0;padding:max(22px,env(safe-area-inset-top,0px)) 0 6px}.welcome .art svg.wlogo{width:min(44vw,190px)}.welcome .panel{padding-top:0;max-width:440px;width:100%;margin:0 auto}.welcome #wGuest{margin-top:2px}.welcome .art::before{top:-30%}.welcome .pat{width:min(54vw,200px)}
+.subh{margin:22px 4px 4px;font:700 14px/1.3 var(--f);color:var(--ink-3);display:flex;align-items:center;gap:8px}.subh::after{content:"";flex:1;height:1px;background:var(--line)}
 .cover.nocv{background:linear-gradient(135deg,var(--lapis,#2D2AE8),#7b79ff);aspect-ratio:auto;height:110px}
 .logo{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:20px;overflow:hidden;background:var(--lg,#2D2AE8);color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);flex:none}
 .logo img{width:100%;height:100%;object-fit:cover;background:#fff}
@@ -460,8 +462,9 @@ details.acc p{margin:8px 0 0;color:var(--ink-2);font-size:14px}
   <button class="sbar" id="sOpen"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span data-t="searchPh"></span></button>
   <button class="locbar" id="locBar"><span class="pin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="tx"><small data-t="showingIn"></small><b id="locTx"></b></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg></span></button>
  </section>
- <section class="sec"><h2><span data-t="craving"></span> <small id="kindHint"></small></h2><div class="kinds" id="kinds"></div></section>
- <section class="sec"><h2><span data-t="restaurants"></span> <small id="rCount" class="num"></small></h2><div class="grps" id="grps"></div><div class="rlist" id="rlist"></div><button class="btn ghost more" id="moreBtn" hidden></button>
+ <section class="sec" style="margin-bottom:0"><div class="grps" id="grps"></div></section>
+ <section class="sec" id="kindSec"><h2><span data-t="craving"></span> <small id="kindHint"></small></h2><div class="kinds" id="kinds"></div></section>
+ <section class="sec"><h2><span id="rTitle" data-t="restaurants"></span> <small id="rCount" class="num"></small></h2><div class="rlist" id="rlist"></div><h3 class="subh" id="lhead" hidden></h3><div class="rlist" id="llist"></div><button class="btn ghost more" id="moreBtn" hidden></button>
   <p class="note" id="homeNote" style="margin-top:18px"></p>
   <details class="note" id="credits"><summary style="cursor:pointer" data-t="photoCredits"></summary><div id="credList" style="margin-top:6px;line-height:1.9"></div></details></section>
 </div></main>
@@ -651,21 +654,16 @@ function intro(done){const I=$('#intro');if(still()){I.remove();done();return}
  ps.forEach((p,i)=>{const Ln=p.getTotalLength();p.style.strokeDasharray=Ln;p.style.strokeDashoffset=Ln;const d=i===5?520:Math.max(240,Ln*1.5);
   p.animate([{strokeDashoffset:Ln},{strokeDashoffset:0}],{duration:d,delay:tm,easing:'cubic-bezier(.45,.05,.4,1)',fill:'forwards'});tm+=d+(i===0?60:40)});
  {const G=document.createElement('i');G.className='ig';I.appendChild(G);G.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.45)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'},{opacity:.0,transform:'translate(-50%,-50%) scale(1.45)'}],{duration:1400,delay:Math.max(0,tm-120),easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
- [[18,30],[82,26],[12,70],[88,66],[50,12]].forEach(([x,y],k)=>{const s=document.createElement('i');s.className='spk';s.style.left=x+'%';s.style.top=y+'%';I.appendChild(s);s.animate([{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1.2)'},{opacity:0,transform:'scale(.2)'}],{duration:900,delay:tm+k*110,easing:'ease-out',fill:'forwards'})})}
+}
  I.querySelector('.dot').animate([{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1.4)'},{opacity:1,transform:'scale(1)'}],{duration:420,delay:tm,fill:'forwards',easing:'cubic-bezier(.22,1,.36,1)'});
  let ended=false;const end=()=>{if(ended)return;ended=true;I.classList.add('out');setTimeout(()=>I.remove(),650);done()};I.onclick=end;setTimeout(end,tm+900)}
 const LOGO=$('#pen').innerHTML;
 function welcome(){if(S.user){drawUnder();return}
- if(!S.lang)S.lang=(navigator.language||'ar').startsWith('ar')?'ar':'ar';
+ if(!S.lang)S.lang='ar';
  const W=document.createElement('div');W.className='welcome';W.id='welcome';document.body.appendChild(W);document.body.classList.add('lock');
- const draw=()=>{applyLang();W.innerHTML=`<div class="art"><div><svg class="wlogo" viewBox="0 0 470 210">${LOGO}</svg><p class="tagline">${t('welcomeTag')}</p></div></div>
-  <div class="wrap panel"><div class="fld"><span>${t('chooseLang')}</span><div class="lang"><button data-l="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-l="en" aria-pressed="${L()==='en'}">English</button></div></div>
-  <button class="btn lapis" id="wIn">${t('signIn')}</button><button class="btn ghost" id="wGuest">${t('guest')}</button><p class="fine">${t('loginSoon')}</p></div>`;
-  W.querySelector('.dot')&&W.querySelector('.dot').remove()};
- draw();
- W.onclick=e=>{const l=e.target.closest('[data-l]');if(l){S.lang=l.dataset.l;save();draw();renderAll();return}
-  if(e.target.closest('#wIn')){loginSheet(()=>{closeWelcome()});return}
-  if(e.target.closest('#wGuest')){save();closeWelcome()}}}
+ W.innerHTML=`<div class="art"><div><svg class="wlogo" viewBox="0 0 470 210">${LOGO}</svg><p class="tagline" data-t="welcomeTag"></p></div></div><div class="wrap panel"><div id="lgBody"></div><button class="btn ghost" id="wGuest" data-t="guest"></button></div>`;
+ applyLang();W.close=closeWelcome;authFlow(W,()=>{});
+ W.querySelector('#wGuest').onclick=()=>{save();closeWelcome()}}
 function closeWelcome(){const W=$('#welcome');if(!W)return;W.style.transition='opacity .45s';W.style.opacity=0;setTimeout(()=>{W.remove();document.body.classList.remove('lock');drawUnder()},450)}
 function drawUnder(){const p=$('#hUnder');if(!p||still())return;const Ln=p.getTotalLength();p.style.strokeDasharray=Ln;p.animate([{strokeDashoffset:Ln},{strokeDashoffset:0}],{duration:700,easing:'cubic-bezier(.45,.05,.4,1)',fill:'forwards'})}
 /* ================= sheets ================= */
@@ -697,13 +695,14 @@ function patPad(host,cb,min=4){host.innerHTML=`<svg class="pat idle" viewBox="0 
  const end=()=>{if(!act)return;act=false;lv.setAttribute('visibility','hidden');if(seq.length<min){c.fail(bi('اربط '+min+' نقاط على الأقل','Connect at least '+min+' dots'));return}cb(seq.join(''))};
  svg0.addEventListener('pointerup',end);svg0.addEventListener('pointercancel',end);
  const c={reset,fail(m){svg0.classList.add('bad');svg0.classList.remove('idle');vibe();cb.msg&&cb.msg(m,'err');setTimeout(reset,650)},good(){svg0.classList.add('good')}};return c}
-function loginSheet(after){if(S.user){profileSheet(after);return}
+function loginSheet(after){if(S.user){profileSheet(after);return}authFlow(sheet(t('signIn'),'<div id="lgBody"></div>'),after)}
+function authFlow(sh,after){
  let mode=(S.accounts&&S.accounts.length)?'in':'up',meth='pat',busy=false,p1=null,pOk=null,tries={},lockU={};
- const sh=sheet(t('signIn'),'<div id="lgBody"></div>');
+
  const msg=(m,k)=>{const e=sh.querySelector('#pmsg');if(e){e.textContent=m||'';e.className='pmsg'+(k?' '+k:'')}};
  let pad=null;
  const ids=()=>mode==='up'?`<label class="fld">${t('name')}<input id="lgN" autocomplete="name"></label><label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX"></label><label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email"></label>`:`<label class="fld">${bi('رقم الهاتف أو البريد','Phone or email')}<input id="lgId" dir="ltr" autocomplete="username"></label>`;
- const keep={};const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});p1=null;pOk=null;sh.querySelector('.sh-h h3').textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn');
+ const keep={};const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});p1=null;pOk=null;{const hh=sh.querySelector('.sh-h h3');if(hh)hh.textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn')}
   const pw=`<label class="fld">${bi('كلمة المرور','Password')}<span class="pwrow"><input id="lgPw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" dir="ltr" style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
   sh.querySelector('#lgBody').innerHTML=`<div class="stack"><div class="lang"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div>
    <div class="seg"><button data-lm="in" aria-pressed="${mode==='in'}">${t('signIn')}</button><button data-lm="up" aria-pressed="${mode==='up'}">${bi('حساب جديد','New account')}</button></div>
@@ -787,7 +786,10 @@ function home(){head();
  $('#kinds').innerHTML=KINDS.filter(([k])=>pool.some(r=>r.items.some(i=>i.img===k))).map(([k])=>`<button class="kind${KF===k?' on':''}" data-kind="${k}"><span><img src="${IMG[k]}" alt="" loading="lazy"></span><b>${kindName(k)}</b></button>`).join('');
  $('#kindHint').textContent=KF?t('tapAgain'):'';
  const Lr=pool.filter(r=>!KF||r.items.some(i=>i.img===KF)).sort((a,b)=>baseFee(a)-baseFee(b));$('#rCount').textContent=t('nRest',Lr.length);
- $('#rlist').classList.add('rows');$('#rlist').innerHTML=Lr.slice(0,PAGE*PER).map(rcard).join('')||`<p class="empty">${t('noMatch')}</p>`;
+ const ordL=Lr.filter(r=>r.items.length),loL=Lr.filter(r=>!r.items.length),shown=ordL.concat(loL).slice(0,PAGE*PER),sO=shown.filter(r=>r.items.length),sL=shown.filter(r=>!r.items.length);
+ $('#kindSec').hidden=!(GF==='all'||GF==='rest');
+ $('#rlist').classList.add('rows');$('#llist').classList.add('rows');$('#rlist').innerHTML=sO.map((r,i)=>rcard(r,i)).join('')||(sL.length?'':`<p class="empty">${t('noMatch')}</p>`);
+ $('#lhead').hidden=!sL.length;$('#lhead').textContent=bi('أماكن مُدرجة — القوائم قريباً ('+loL.length+')','Listed places — menus coming soon ('+loL.length+')');$('#llist').innerHTML=sL.map((r,i)=>rcard(r,i)).join('');
  const left=Lr.length-PAGE*PER;const mb=$('#moreBtn');mb.hidden=left<=0;mb.textContent=t('showMore',left);
  $('#homeNote').textContent=t('homeNote');$('#credList').innerHTML=Object.entries(CRED).map(([k,c])=>`${esc(kindName(k))}: <a href="${c.url}" target="_blank" rel="noopener" style="color:var(--lapis)">${esc(c.by)}</a> · ${esc(c.lic)}`).join('<br>')}
 function feeTag(r){const f=deliveryFor(r,99);const e=etaRange(r);return (f===0?`<span class="tag free">${t('freePro')}</span>`:`<span class="tag fee num">${t('delivery')} ${jd(baseFee(r))}</span>`)+`<span class="tag tm num">${e[0]}–${e[1]} ${t('min')}</span>`}
