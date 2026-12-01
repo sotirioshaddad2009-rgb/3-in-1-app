@@ -91,3 +91,7 @@ create policy "customer cancels own live order" on public.orders for update usin
 
 -- visitor analytics (applied): tables visitors/visits, RPC track_visit (anon), visit_stats (owner only).
 -- See migration `orvan_visitor_analytics` in the project.
+
+-- owner password fallback for viewers that block direct network (Claude artifact viewer): applied migrations
+-- `orvan_owner_setup_key`, `orvan_owner_setup_fix_and_seed`, `orvan_owner_credential_mcp`
+-- (tables owner_setup, owner_cred; functions consume_owner_key, owner_register_mcp, owner_login_mcp, owner_set_pw_mcp — service/admin only).
