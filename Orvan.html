@@ -593,6 +593,7 @@ const tags=r=>!r.items.length?r.tags.slice(0,3):L()==='en'?[...new Set(r.items.m
 /* ================= state ================= */
 const DEF={lang:null,user:null,addrs:[],pts:0,ptsLog:[],pro:null,proSaved:0,notif:{orders:true,offers:true},theme:'auto',cart:null,orders:[],owner:{pin:'0000'},accounts:[],partners:[],rating:0,photoMode:false,unavail:'call',pay:'cash',cutlery:false,lastGift:''};
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('orvan2')||'{}'))}catch(e){S=Object.assign({},DEF)}
+try{if(S.keep===false&&S.user&&!sessionStorage.getItem('orvan_s')){S.user=null;S.cloud=null}}catch(e){}
 const save=()=>{try{localStorage.setItem('orvan2',JSON.stringify(S))}catch(e){}};
 if(S.rdb&&S.rdb.length){const have=new Set(S.rdb.map(r=>r.k)),gone=new Set((S.archive||[]).map(r=>r.k)),known=new Set(S.known||[]);R=S.rdb.concat(BUILT.filter(r=>!have.has(r.k)&&!gone.has(r.k)&&!known.has(r.k)))}
 function saveDB(){S.rdb=R;S.known=BUILT.map(r=>r.k);save()}
@@ -697,18 +698,19 @@ function patPad(host,cb,min=4){host.innerHTML=`<svg class="pat idle" viewBox="0 
  const c={reset,fail(m){svg0.classList.add('bad');svg0.classList.remove('idle');vibe();cb.msg&&cb.msg(m,'err');setTimeout(reset,650)},good(){svg0.classList.add('good')}};return c}
 function loginSheet(after){if(S.user){profileSheet(after);return}authFlow(sheet(t('signIn'),'<div id="lgBody"></div>'),after)}
 function authFlow(sh,after){
- let mode=(S.accounts&&S.accounts.length)?'in':'up',meth='pat',busy=false,p1=null,pOk=null,tries={},lockU={};
+ let mode=(S.accounts&&S.accounts.length)?'in':'up',meth='pw',busy=false,p1=null,pOk=null,tries={},lockU={};
 
  const msg=(m,k)=>{const e=sh.querySelector('#pmsg');if(e){e.textContent=m||'';e.className='pmsg'+(k?' '+k:'')}};
  let pad=null;
  const ids=()=>mode==='up'?`<label class="fld">${t('name')}<input id="lgN" autocomplete="name"></label><label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX"></label><label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email"></label>`:`<label class="fld">${bi('رقم الهاتف أو البريد','Phone or email')}<input id="lgId" dir="ltr" autocomplete="username"></label>`;
- const keep={};const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});p1=null;pOk=null;{const hh=sh.querySelector('.sh-h h3');if(hh)hh.textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn')}
+ const keep={};const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});{const k=sh.querySelector('#lgKeep');if(k)keep.keep=k.checked}p1=null;pOk=null;{const hh=sh.querySelector('.sh-h h3');if(hh)hh.textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn')}
   const pw=`<label class="fld">${bi('كلمة المرور','Password')}<span class="pwrow"><input id="lgPw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" dir="ltr" style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
   sh.querySelector('#lgBody').innerHTML=`<div class="stack"><div class="lang"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div>
    <div class="seg"><button data-lm="in" aria-pressed="${mode==='in'}">${t('signIn')}</button><button data-lm="up" aria-pressed="${mode==='up'}">${bi('حساب جديد','New account')}</button></div>
    ${ids()}
    <div class="meth"><button data-meth="pat" aria-pressed="${meth==='pat'}">${bi('✦ مفتاح بالرسم','✦ Draw key')}</button><button data-meth="pw" aria-pressed="${meth==='pw'}">${bi('كلمة مرور','Password')}</button></div>
    ${meth==='pat'?`<div class="patbox" id="pad"></div><p class="pmsg" id="pmsg">${mode==='up'?bi('ارسم مفتاحك السري (٤ نقاط أو أكثر)','Draw your secret key (4+ dots)'):bi('ارسم مفتاحك لتدخل','Draw your key to enter')}</p>`:pw}
+   <label class="ck" style="border:0;padding:2px 0"><input type="checkbox" id="lgKeep" ${keep.keep===false?'':'checked'}><span class="t"><b>${bi('ابقَ مسجّلاً الدخول على هذا الجهاز','Keep me signed in on this device')}</b></span></label>
    ${meth==='pw'||mode==='up'?`<button class="btn lapis" id="lgGo" ${meth==='pat'?'disabled':''}>${mode==='up'?bi('إنشاء الحساب','Create account'):t('signIn')}</button>`:''}
    <p class="fine" style="text-align:start">${bi('حسابك محفوظ على هذا الجهاز. نسيت المفتاح أو كلمة المرور؟ تواصل مع الإدارة لإعادة التعيين.','Your account is stored on this device. Forgot your key or password? Ask the owner to reset it.')}</p></div>`;
   Object.entries(keep).forEach(([i,v])=>{const x=sh.querySelector('#'+i);if(x)x.value=v});
@@ -719,7 +721,7 @@ function authFlow(sh,after){
     const idv=sh.querySelector('#lgId').value.trim();if(!idv){pad.fail('');msg(bi('اكتب رقم هاتفك أولاً','Enter your phone first'),'err');return}
     await attempt(idv,'pat',seq)};
    cb.msg=msg;pad=patPad(sh.querySelector('#pad'),cb)}};
- const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after()};
+const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};{const k=sh.querySelector('#lgKeep');S.keep=!k||k.checked;try{sessionStorage.setItem('orvan_s','1')}catch(e){}}save();sh.close();head();home();after&&after()};
  const attempt=async(idv,kind,secret)=>{if(busy)return;const dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));const key=ac?ac.id:'x'+idv;
   if(Date.now()<(lockU[key]||0)){const m=bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds');if(pad){pad.fail(m)}else toast(m);return}
   busy=true;let ok=false,cac=ac,ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret(kind,secret);
@@ -1371,5 +1373,6 @@ function proGift(){if(!proOn())return;const m=new Date().toISOString().slice(0,7
 if(!S.lang)S.lang='ar';theme();proGift();
 idb().then(loadPhotos).then(()=>{renderAll();tick()});
 renderAll();
+if(S.cloud&&S.cloud.refresh)cloudRefresh();
 intro(()=>welcome());
 </script>
