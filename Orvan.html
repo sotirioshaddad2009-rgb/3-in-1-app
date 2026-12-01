@@ -142,6 +142,21 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 html[lang=ar] .pbar i{transform-origin:right}@keyframes pw{from{transform:scaleX(0)}to{transform:none}}
 .demo-tag{display:inline-block;margin:0 0 8px;padding:5px 10px;border-radius:999px;background:var(--saffron-soft);color:#8a5a00;font:600 12px/1 var(--f)}
 @media (prefers-reduced-motion:reduce){.rrow,.stat-bars rect.bar,.pbar i,.welcome .art::before,.welcome .tagline{animation:none}}
+
+.omenu h6{margin:18px 4px 8px;font:700 12px/1 var(--f);letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.otile{position:relative;display:grid;gap:4px;align-content:start;text-align:start;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);min-height:104px;transition:transform .18s,box-shadow .2s}
+.otile:active{transform:scale(.97)}.otile .ic{font-size:24px;line-height:1}.otile b{font-size:15px}.otile small{font-size:11.5px;color:var(--ink-3);line-height:1.4}
+.otile .nb{position:absolute;top:10px;inset-inline-end:10px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--lapis);color:#fff;font:700 12px/22px var(--f);text-align:center}
+.osec-h{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.osec-h .bk{border:0;background:var(--mist);border-radius:99px;padding:9px 14px;font:600 13px/1 var(--f);color:var(--ink)}
+.osec-h h2{margin:0;font-size:19px}
+.olang{margin-inline-start:auto;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 14px;font:700 13px/1 var(--f);color:var(--ink)}
+.ck{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}.ck:last-child{border:0}
+.ck input{width:20px;height:20px;accent-color:var(--lapis);flex:none}.ck .t{flex:1;min-width:0}.ck small{display:block;color:var(--ink-3)}
+.dng{background:var(--bad)!important;color:#fff!important}
+.pwrow{position:relative}.pwrow button{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink-3);font:600 12px/1 var(--f)}
+.me-head .sw2,.me-head svg{pointer-events:none}
 .cover.nocv{background:linear-gradient(135deg,var(--lapis,#2D2AE8),#7b79ff);aspect-ratio:auto;height:110px}
 .logo{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:20px;overflow:hidden;background:var(--lg,#2D2AE8);color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);flex:none}
 .logo img{width:100%;height:100%;object-fit:cover;background:#fff}
@@ -555,7 +570,7 @@ const sites=r=>[{area:r.area,city:r.city},...(r.br||[])];
 const rest=k=>R.find(r=>r.k===k)||(S.archive||[]).find(r=>r.k===k);
 const tags=r=>!r.items.length?r.tags.slice(0,3):L()==='en'?[...new Set(r.items.map(i=>kindName(i.img)))].slice(0,3):r.tags.slice(0,3);
 /* ================= state ================= */
-const DEF={lang:null,user:null,addrs:[],pts:0,ptsLog:[],pro:null,proSaved:0,notif:{orders:true,offers:true},theme:'auto',cart:null,orders:[],owner:{pin:'0000'},partners:[],rating:0,photoMode:false,unavail:'call',pay:'cash',cutlery:false,lastGift:''};
+const DEF={lang:null,user:null,addrs:[],pts:0,ptsLog:[],pro:null,proSaved:0,notif:{orders:true,offers:true},theme:'auto',cart:null,orders:[],owner:{pin:'0000'},accounts:[],partners:[],rating:0,photoMode:false,unavail:'call',pay:'cash',cutlery:false,lastGift:''};
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('orvan2')||'{}'))}catch(e){S=Object.assign({},DEF)}
 const save=()=>{try{localStorage.setItem('orvan2',JSON.stringify(S))}catch(e){}};
 if(S.rdb&&S.rdb.length){const have=new Set(S.rdb.map(r=>r.k)),gone=new Set((S.archive||[]).map(r=>r.k)),known=new Set(S.known||[]);R=S.rdb.concat(BUILT.filter(r=>!have.has(r.k)&&!gone.has(r.k)&&!known.has(r.k)))}
@@ -642,12 +657,44 @@ function sheet(title,body,foot,onOpen){const bg=document.createElement('div');bg
  const close=()=>{bg.classList.remove('in');sh.classList.remove('in');setTimeout(()=>{bg.remove();sh.remove();if(!$('.sheet')&&!$('#welcome'))document.body.classList.remove('lock')},400)};
  bg.onclick=close;sh.querySelector('.x').onclick=close;sh.close=close;onOpen&&onOpen(sh);return sh}
 /* login */
-function loginSheet(after){const u=S.user||{};const sh=sheet(t('signIn'),`<div class="stack"><label class="fld">${t('name')}<input id="lgN" autocomplete="name" value="${esc(u.name||'')}"></label>
+function profileSheet(after){const u=S.user||{};const sh=sheet(t('signIn'),`<div class="stack"><label class="fld">${t('name')}<input id="lgN" autocomplete="name" value="${esc(u.name||'')}"></label>
  <label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX" value="${esc(u.phone||'')}"></label>
- <label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email" value="${esc(u.email||'')}"></label><p class="fine" style="text-align:start">${t('loginSoon')}</p></div>`,`<button class="btn lapis" id="lgGo">${t('continue')}</button>`);
+ <label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email" value="${esc(u.email||'')}"></label></div>`,`<button class="btn lapis" id="lgGo">${t('continue')}</button>`);
  sh.querySelector('#lgGo').onclick=()=>{const n=sh.querySelector('#lgN'),p=sh.querySelector('#lgP');const pv=p.value.replace(/\D/g,'');const okN=n.value.trim().length>1,okP=/^07[789]\d{7}$/.test(pv);n.classList.toggle('bad',!okN);p.classList.toggle('bad',!okP);
   if(!okN){toast(t('nameBad'));return}if(!okP){toast(t('phoneBad'));return}
-  S.user={name:n.value.trim(),phone:pv,email:sh.querySelector('#lgE').value.trim()};save();sh.close();head();home();after&&after()}}
+  S.user=Object.assign({},S.user,{name:n.value.trim(),phone:pv,email:sh.querySelector('#lgE').value.trim()});const ac=(S.accounts||[]).find(x=>x.id===S.user.id);if(ac){ac.name=S.user.name;ac.phone=S.user.phone;ac.email=S.user.email}save();sh.close();head();home();after&&after()}}
+async function hashPw(pw,salt){const s=salt+':'+pw;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 'f'+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+const rndSalt=()=>Math.random().toString(36).slice(2,10);
+function loginSheet(after){if(S.user){profileSheet(after);return}
+ let mode=(S.accounts&&S.accounts.length)?'in':'up',busy=false;
+ const sh=sheet(t('signIn'),'<div id="lgBody"></div>');
+ const draw=()=>{sh.querySelector('.sh-h h3').textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn');
+  const pw=`<label class="fld">${bi('كلمة المرور','Password')}<span class="pwrow"><input id="lgPw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" dir="ltr" ${mode==='up'?`placeholder="${bi('٦ أحرف على الأقل','At least 6 characters')}"`:''} style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
+  sh.querySelector('#lgBody').innerHTML=`<div class="stack"><div class="lang"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div>
+   <div class="seg"><button data-lm="in" aria-pressed="${mode==='in'}">${t('signIn')}</button><button data-lm="up" aria-pressed="${mode==='up'}">${bi('حساب جديد','New account')}</button></div>
+   ${mode==='up'?`<label class="fld">${t('name')}<input id="lgN" autocomplete="name"></label><label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX"></label><label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email"></label>`:`<label class="fld">${bi('رقم الهاتف أو البريد','Phone or email')}<input id="lgId" dir="ltr" autocomplete="username"></label>`}
+   ${pw}<button class="btn lapis" id="lgGo">${mode==='up'?bi('إنشاء الحساب','Create account'):t('signIn')}</button>
+   <p class="fine" style="text-align:start">${bi('حسابك محفوظ على هذا الجهاز. نسيت كلمة المرور؟ تواصل مع الإدارة لإعادة تعيينها.','Your account is stored on this device. Forgot your password? Ask the owner to reset it.')}</p></div>`};
+ draw();
+ sh.addEventListener('click',async e=>{let b;
+  if(b=e.target.closest('[data-lang]')){S.lang=b.dataset.lang;save();renderAll();sh.querySelector('.sh-h').querySelector('.x').setAttribute('aria-label','x');draw();return}
+  if(b=e.target.closest('[data-lm]')){mode=b.dataset.lm;draw();return}
+  if(e.target.closest('[data-showpw]')){const i=sh.querySelector('#lgPw');i.type=i.type==='password'?'text':'password';return}
+  if(!e.target.closest('#lgGo')||busy)return;
+  const pwv=sh.querySelector('#lgPw').value;
+  if(mode==='up'){const n=sh.querySelector('#lgN'),p=sh.querySelector('#lgP'),em=sh.querySelector('#lgE').value.trim();const pv=p.value.replace(/\D/g,'');
+   const okN=n.value.trim().length>1,okP=/^07[789]\d{7}$/.test(pv),okE=!em||/^\S+@\S+\.\S+$/.test(em),okW=pwv.length>=6;
+   n.classList.toggle('bad',!okN);p.classList.toggle('bad',!okP);sh.querySelector('#lgPw').classList.toggle('bad',!okW);
+   if(!okN){toast(t('nameBad'));return}if(!okP){toast(t('phoneBad'));return}if(!okE){toast(bi('البريد غير صحيح','Invalid email'));return}if(!okW){toast(bi('كلمة المرور ٦ أحرف على الأقل','Password must be at least 6 characters'));return}
+   if((S.accounts||[]).some(x=>x.phone===pv||(em&&x.email&&x.email.toLowerCase()===em.toLowerCase()))){toast(bi('هذا الحساب موجود، سجّل الدخول','Account already exists — sign in'));mode='in';draw();return}
+   busy=true;const salt=rndSalt(),hash=await hashPw(pwv,salt);const ac={id:'U'+Date.now().toString(36),name:n.value.trim(),phone:pv,email:em,salt,hash,created:Date.now()};(S.accounts=S.accounts||[]).push(ac);logA('admin','account created '+ac.name);
+   S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after();return}
+  const idv=sh.querySelector('#lgId').value.trim(),dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));
+  busy=true;const ok=ac&&(await hashPw(pwv,ac.salt))===ac.hash;busy=false;
+  if(!ok){sh.querySelector('#lgPw').classList.add('bad');toast(bi('الرقم أو كلمة المرور غير صحيحة','Wrong phone/email or password'));return}
+  S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after()});
+ sh.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=sh.querySelector('#lgGo');g&&g.click()}})}
 /* ================= location picker (city + area) ================= */
 let LF={city:'',area:''};
 const siteMatch=(r,f)=>!f.city||sites(r).some(s=>s.city===f.city&&(!f.area||s.area===f.area));
@@ -920,14 +967,23 @@ function openPartner(){const P=subPage(t('partnerT'),`<div class="stack"><label 
  let ty='restaurant';P.onclick=e=>{const b=e.target.closest('[data-pt]');if(b){ty=b.dataset.pt;P.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(e.target.closest('#pSend')){const n=P.querySelector('#pN'),m=P.querySelector('#pM');const ok1=n.value.trim(),ok2=/^07[789]\d{7}$/.test(m.value.replace(/\D/g,''));n.classList.toggle('bad',!ok1);m.classList.toggle('bad',!ok2);if(!ok1||!ok2){toast(!ok1?t('bizName'):t('phoneBad'));return}
    logA('partner',ok1);S.partners.unshift({st:'new',n:ok1,ty,c:P.querySelector('#pC').value,a:P.querySelector('#pA').value,p:P.querySelector('#pP').value,m:m.value,t:Date.now()});save();toast(t('partnerSent'));closePage(P)}}}
-let ownerIn=false;
-function ownerGate(){if(ownerIn){openOwner();return}const sh=sheet(t('owner'),`<label class="fld">${t('pin')}<input id="oP" type="password" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:center;letter-spacing:.6em;font-size:22px"></label><p class="note">${t('pinHint')}</p>`,`<button class="btn lapis" id="oGo">${t('continue')}</button>`);
- const go=()=>{if(sh.querySelector('#oP').value===S.owner.pin){ownerIn=true;sh.close();openOwner()}else{sh.querySelector('#oP').classList.add('bad');toast(t('wrongPin'))}};sh.querySelector('#oGo').onclick=go;sh.querySelector('#oP').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>sh.querySelector('#oP').focus(),300)}
-let OTAB='ov';
-function openOwner(){const P=page(`<div class="wrap">${ph(t('ownerT'))}<div class="stabs" id="otabs" style="top:62px">${[['ov','oOverview'],['pj','oProject'],['st','oStats'],['or','oOrders'],['fi','oFinance'],['re','oRest'],['pa','oPartners'],['cu','oCustomers'],['se','oSettings'],['lg','oLog']].map(([k,l])=>`<button data-ot="${k}" class="${OTAB===k?'on':''}">${TL[l]?bi(TL[l][0],TL[l][1]):t(l)}</button>`).join('')}</div><div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
- const draw=()=>{P.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===OTAB));P.querySelector('#obd2').innerHTML=({ov:oOverview,pj:oProject,st:oStats,or:oOrders,fi:oFinance,re:oRests,pa:oPartners,cu:oCust,se:oSettings,lg:oLog})[OTAB]()};draw();P._draw=draw;
+let ownerIn=false,pinTry=0,pinLock=0;
+function ownerGate(){if(ownerIn){openOwner();return}const sh=sheet(t('owner'),`<div class="lang" style="margin-bottom:12px"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div><label class="fld">${t('pin')}<input id="oP" type="password" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:center;letter-spacing:.6em;font-size:22px"></label><p class="note">${t('pinHint')}</p>`,`<button class="btn lapis" id="oGo">${t('continue')}</button>`);
+ sh.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();renderAll();sh.close();ownerGate()}});
+ const go=()=>{if(Date.now()<pinLock){toast(bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds'));return}if(sh.querySelector('#oP').value===S.owner.pin){ownerIn=true;sh.close();openOwner()}else{pinTry++;if(pinTry>=5){pinLock=Date.now()+30000;pinTry=0}sh.querySelector('#oP').classList.add('bad');toast(t('wrongPin'))}};sh.querySelector('#oGo').onclick=go;sh.querySelector('#oP').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>sh.querySelector('#oP').focus(),300)}
+let OTAB=null;
+function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),`<button class="olang" data-olang>${L()==='en'?'ع':'EN'}</button>`)}<div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
+ const draw=()=>{const B=P.querySelector('#obd2'),y=P.scrollTop;if(!OTAB){B.innerHTML=oMenu();return}const s=OSEC[OTAB];B.innerHTML=`<div class="osec-h"><button class="bk" data-omenu>${L()==='en'?'‹ Menu':'‹ القائمة'}</button><h2>${s[0]} ${bi(s[1][0],s[1][1])}</h2></div>`+s[3]()};draw();P._draw=draw;
  P.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-ot]')){OTAB=b.dataset.ot;draw();return}
+  if(e.target.closest('[data-omenu]')){OTAB=null;draw();P.scrollTo({top:0});return}
+  if(e.target.closest('[data-olang]')){S.lang=L()==='en'?'ar':'en';save();renderAll();closePage(P);setTimeout(openOwner,330);return}
+  if(b=e.target.closest('[data-pdel]')){const p=S.partners[+b.dataset.pdel];confirmSheet(bi('حذف طلب الشراكة','Remove partner request'),esc(p.n),bi('حذف','Remove'),()=>{S.partners.splice(+b.dataset.pdel,1);logA('partner','removed '+p.n);save();toast(bi('تم الحذف','Removed'));draw()});return}
+  if(b=e.target.closest('[data-pclear]')){const k=b.dataset.pclear;const n=S.partners.filter(p=>k==='all'||(p.st||'new')===k).length;if(!n)return;confirmSheet(bi('حذف طلبات الشراكة','Remove partner requests'),bi('سيتم حذف '+n+' طلب.','This will remove '+n+' request(s).'),bi('حذف','Remove'),()=>{S.partners=S.partners.filter(p=>!(k==='all'||(p.st||'new')===k));logA('partner','removed '+n+' ('+k+')');save();toast(bi('تم الحذف','Removed'));draw()});return}
+  if(b=e.target.closest('[data-acdel]')){const ac=S.accounts.find(x=>x.id===b.dataset.acdel);confirmSheet(bi('حذف حساب زبون','Remove customer account'),esc(ac.name)+' · '+esc(ac.phone),bi('حذف','Remove'),()=>{S.accounts=S.accounts.filter(x=>x.id!==ac.id);if(S.user&&S.user.id===ac.id)S.user=null;logA('admin','account removed '+ac.name);save();head();toast(bi('تم الحذف','Removed'));draw()});return}
+  if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
+  if(e.target.closest('[data-clgo]')){clRun(P,draw);return}
+  if(b=e.target.closest('[data-clrm]')){clRemovePlaces(draw);return}
   if(b=e.target.closest('[data-of]')){OF=b.dataset.of;draw();return}
   if(b=e.target.closest('[data-od]')){OD=b.dataset.od;draw();return}
   if(b=e.target.closest('[data-sp]')){SP=b.dataset.sp;draw();return}
@@ -951,10 +1007,65 @@ function openOwner(){const P=page(`<div class="wrap">${ph(t('ownerT'))}<div clas
   if(e.target.closest('#phc')){clearPhotos();toast(t('photosCleared'));rerender();draw();return}
   if(e.target.closest('#npS')){const v=P.querySelector('#np').value;if(/^\d{4}$/.test(v)){S.owner.pin=v;logA('admin','PIN changed');save();toast(t('saved'))}else toast(t('newPin'));return}
   if(e.target.closest('#oOut')){ownerIn=false;closePage(P)}});
- P.addEventListener('change',e=>{if(e.target.id==='orf'){ORF=e.target.value;draw();return}if(e.target.id==='phm'){S.photoMode=e.target.checked;logA('admin','photo mode '+(S.photoMode?'on':'off'));save();rerender()}});
- P.addEventListener('input',e=>{if(e.target.id==='oqs'){OQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#oqs');q.focus();q.setSelectionRange(c,c);return}
+ P.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ck!=null){CK[e.target.dataset.ck]=e.target.checked;if(e.target.type==='checkbox'&&e.target.dataset.ck){}return}if(e.target.dataset&&e.target.dataset.clf){CLF[e.target.dataset.clf]=e.target.value;draw();return}if(e.target.dataset&&e.target.dataset.cld){CK.days=+e.target.value;draw();return}if(e.target.id==='orf'){ORF=e.target.value;draw();return}if(e.target.id==='phm'){S.photoMode=e.target.checked;logA('admin','photo mode '+(S.photoMode?'on':'off'));save();rerender()}});
+ P.addEventListener('input',e=>{if(e.target.id==='clq'){CLF.q=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#clq');q.focus();q.setSelectionRange(c,c);return}
+  if(e.target.id==='oqs'){OQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#oqs');q.focus();q.setSelectionRange(c,c);return}
   if(e.target.id==='rq'){RQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#rq');q.focus();q.setSelectionRange(c,c)}})}
 let OF='all',RQ='';
+function confirmSheet(title,msg,okLabel,cb,danger=true){const sh=sheet(title,`<p style="margin:0 0 6px;line-height:1.8">${msg}</p>`,`<div class="grid2"><button class="btn ghost" id="cfN">${bi('إلغاء','Cancel')}</button><button class="btn ${danger?'dng':'lapis'}" id="cfY">${okLabel}</button></div>`);sh.querySelector('#cfN').onclick=()=>sh.close();sh.querySelector('#cfY').onclick=()=>{sh.close();cb()}}
+let CK={cx:true,days:90},CLF={city:'',grp:'',st:'',q:''};
+const clPlaces=()=>{const q=norm(CLF.q||'');return R.filter(r=>(!CLF.city||r.city===CLF.city)&&(!CLF.grp||groupOf(r)===CLF.grp)&&(CLF.st===''||(CLF.st==='lo'&&!r.items.length)||(CLF.st==='menu'&&r.items.length>0)||(CLF.st==='paused'&&S.hidden&&S.hidden[r.k]))&&(!q||norm(r.en+' '+r.ar).includes(q)))};
+const clHasFilter=()=>!!(CLF.city||CLF.grp||CLF.st||(CLF.q||'').trim());
+const oldOrders=()=>S.orders.filter(o=>o.at<Date.now()-(CK.days||90)*864e5);
+function oClean(){const m=clPlaces(),f=clHasFilter(),pa=S.partners,ar=S.archive||[];
+ const ck=(k,t1,n,sub='')=>`<label class="ck"><input type="checkbox" data-ck="${k}" ${CK[k]?'checked':''}><span class="t"><b>${t1}</b>${sub?`<small>${sub}</small>`:''}</span><span class="num note">${n}</span></label>`;
+ const sel=(k,v,opts)=>`<select data-clf="${k}" style="width:100%;border:0;border-radius:12px;background:var(--mist);padding:11px;font:inherit">${opts.map(([x,l])=>`<option value="${x}" ${v===x?'selected':''}>${l}</option>`).join('')}</select>`;
+ return `<p class="note" style="margin-top:0">${bi('اختر ما تريد حذفه بالتحديد. لن يُحذف شيء قبل التأكيد.','Pick exactly what you want removed. Nothing is deleted until you confirm.')}</p>
+ <div class="card"><h5>${bi('أماكن (مطاعم/مقاهي)','Places')}</h5>
+  <div class="grid2" style="gap:8px">${sel('city',CLF.city,[['',bi('كل المدن','All cities')],...Object.keys(CITY_OF).map(c=>[c,cityName(c)])])}${sel('grp',CLF.grp,[['',bi('كل الفئات','All categories')],...GRPS.filter(g=>g[0]!=='all').map(g=>[g[0],bi(g[1],g[2])])])}</div>
+  <div style="margin-top:8px">${sel('st',CLF.st,[['',bi('أي حالة','Any status')],['lo',bi('بلا قائمة (للعرض فقط)','Listing only (no menu)')],['menu',bi('لديها قائمة','Has a menu')],['paused',bi('موقوفة','Paused')]])}</div>
+  <input id="clq" value="${esc(CLF.q||'')}" placeholder="${bi('اسم يحتوي على…','Name contains…')}" style="width:100%;border:0;border-radius:12px;background:var(--mist);padding:11px;font:inherit;margin-top:8px">
+  <p class="note" style="margin:10px 0 4px"><b class="num">${f?m.length:0}</b> ${bi('مكان مطابق','matching places')}${m.length&&f?': '+esc(m.slice(0,5).map(r=>rName(r)).join('، '))+(m.length>5?'…':''):''}</p>
+  <label class="ck" style="border:0;padding:6px 0"><input type="checkbox" data-ck="perm" ${CK.perm?'checked':''}><span class="t"><b>${bi('حذف نهائي (بدون إمكانية الاسترجاع)','Delete permanently (no restore)')}</b></span></label>
+  <button class="btn sm line" style="width:100%;color:var(--bad)" data-clrm ${f&&m.length?'':'disabled'}>${bi('حذف الأماكن المطابقة','Remove matching places')} (${f?m.length:0})</button></div>
+ <div class="card"><h5>${bi('الطلبات','Orders')}</h5>${ck('cx',bi('الطلبات الملغاة','Cancelled orders'),S.orders.filter(o=>o.status==='cancelled').length)}
+  <label class="ck"><input type="checkbox" data-ck="old" ${CK.old?'checked':''}><span class="t"><b>${bi('الطلبات الأقدم من','Orders older than')}</b></span><select data-cld style="border:0;border-radius:10px;background:var(--mist);padding:8px;font:inherit">${[30,90,180,365].map(d=>`<option value="${d}" ${CK.days===d?'selected':''}>${d} ${bi('يوم','days')}</option>`).join('')}</select><span class="num note">${oldOrders().length}</span></label>
+  ${ck('oall',bi('كل الطلبات','All orders'),S.orders.length)}</div>
+ <div class="card"><h5>${bi('الشراكات والحسابات','Partners & accounts')}</h5>${ck('prej',bi('طلبات الشراكة المرفوضة','Rejected partner requests'),pa.filter(p=>p.st==='no').length)}${ck('pall',bi('كل طلبات الشراكة','All partner requests'),pa.length)}${ck('acc',bi('حسابات الزبائن (ما عدا الحالي)','Customer accounts (except current)'),(S.accounts||[]).filter(x=>!(S.user&&S.user.id===x.id)).length)}</div>
+ <div class="card"><h5>${bi('بيانات أخرى','Other data')}</h5>${ck('log',bi('سجل النشاط','Activity log'),(S.log||[]).length)}${ck('photos',bi('الصور المحفوظة','Saved photos'),Object.keys(PH).length)}${ck('arch',bi('الأماكن المؤرشفة (نهائياً)','Archived places (permanently)'),ar.length)}${ck('demo',bi('إيقاف البيانات التجريبية','Turn sample data off'),S.demo?1:0)}</div>
+ <button class="btn lapis dng" style="width:100%;margin-top:6px" data-clgo>${bi('حذف المحدد','Delete selected')}</button>`}
+function clRemovePlaces(draw){const m=clPlaces();if(!m.length||!clHasFilter())return;confirmSheet(bi('حذف أماكن','Remove places'),bi('سيتم حذف '+m.length+' مكان'+(CK.perm?' نهائياً.':' (يمكن استرجاعها من الأرشيف).'),'This will remove '+m.length+' place(s)'+(CK.perm?' permanently.':' (restorable from the archive).')),bi('حذف','Remove'),()=>{const ks=new Set(m.map(r=>r.k));R=R.filter(r=>!ks.has(r.k));if(!CK.perm)S.archive=m.concat(S.archive||[]);if(S.hidden)ks.forEach(k=>delete S.hidden[k]);if(S.cart&&ks.has(S.cart.r))S.cart=null;saveDB();logA('rest','bulk removed '+m.length);cartBar();home();toast(bi('تم حذف '+m.length,'Removed '+m.length));draw()})}
+function clRun(P,draw){const n={};let sum=[];
+ const plan=[];
+ if(CK.cx){const c=S.orders.filter(o=>o.status==='cancelled').length;if(c)plan.push([bi('الطلبات الملغاة','Cancelled orders'),c,()=>{S.orders=S.orders.filter(o=>o.status!=='cancelled')}])}
+ if(CK.old){const c=oldOrders().length,lim=Date.now()-(CK.days||90)*864e5;if(c)plan.push([bi('الطلبات القديمة','Old orders'),c,()=>{S.orders=S.orders.filter(o=>o.at>=lim)}])}
+ if(CK.oall&&S.orders.length)plan.push([bi('كل الطلبات','All orders'),S.orders.length,()=>{S.orders=[]}])
+ if(CK.prej){const c=S.partners.filter(p=>p.st==='no').length;if(c)plan.push([bi('الشراكات المرفوضة','Rejected partners'),c,()=>{S.partners=S.partners.filter(p=>p.st!=='no')}])}
+ if(CK.pall&&S.partners.length)plan.push([bi('كل الشراكات','All partners'),S.partners.length,()=>{S.partners=[]}])
+ if(CK.acc){const c=(S.accounts||[]).filter(x=>!(S.user&&S.user.id===x.id)).length;if(c)plan.push([bi('حسابات الزبائن','Customer accounts'),c,()=>{S.accounts=S.accounts.filter(x=>S.user&&S.user.id===x.id)}])}
+ if(CK.log&&(S.log||[]).length)plan.push([bi('سجل النشاط','Activity log'),S.log.length,()=>{S.log=[]}])
+ if(CK.photos&&Object.keys(PH).length)plan.push([bi('الصور','Photos'),Object.keys(PH).length,()=>{clearPhotos()}])
+ if(CK.arch&&(S.archive||[]).length)plan.push([bi('الأرشيف','Archive'),S.archive.length,()=>{S.archive=[];saveDB()}])
+ if(CK.demo&&S.demo)plan.push([bi('البيانات التجريبية','Sample data'),1,()=>{S.demo=false}])
+ if(!plan.length){toast(bi('لم تحدد شيئاً للحذف','Nothing selected to delete'));return}
+ confirmSheet(bi('تأكيد الحذف','Confirm deletion'),plan.map(p=>`• ${p[0]}: <b>${p[1]}</b>`).join('<br>'),bi('حذف الآن','Delete now'),()=>{plan.forEach(p=>p[2]());logA('admin','cleanup: '+plan.map(p=>p[0]+' '+p[1]).join(', '));save();badge();head();home();toast(bi('تم الحذف','Deleted'));draw()})}
+const OSEC={
+ ov:['📊',['نظرة عامة','Overview'],['ملخص سريع','Quick summary'],()=>oOverview()],
+ or:['🧾',['الطلبات','Orders'],['كل طلبات الزبائن','All customer orders'],()=>oOrders()],
+ st:['📈',['الإحصائيات','Statistics'],['أسبوعي · شهري · سنوي','Weekly · monthly · yearly'],()=>oStats()],
+ fi:['💰',['المالية','Finance'],['الدخل والرسوم','Income and fees'],()=>oFinance()],
+ re:['🏪',['الأماكن','Places'],['مطاعم، مقاهي، حلويات','Restaurants, cafés, sweets'],()=>oRests()],
+ pa:['🤝',['الشراكات','Partners'],['طلبات الانضمام','Join requests'],()=>oPartners()],
+ cu:['👥',['الزبائن','Customers'],['الحسابات وكلمات المرور','Accounts & passwords'],()=>oCust()],
+ pj:['🗂️',['المشروع','Project'],['نظرة شاملة وتحكم','Overview & controls'],()=>oProject()],
+ se:['⚙️',['الإعدادات','Settings'],['الرسوم، الرمز، الصور','Fees, PIN, photos'],()=>oSettings()],
+ cl:['🧹',['التنظيف','Clean-up'],['احذف ما لا تريده','Delete what you don’t want'],()=>oClean()],
+ lg:['📜',['السجل','Activity log'],['آخر الأحداث','Recent activity'],()=>oLog()]};
+function oMenu(){const live=S.orders.filter(o=>o.status==='live').length,nw=S.partners.filter(p=>!p.st||p.st==='new').length;const bd={or:live,pa:nw};
+ const tl=k=>{const s=OSEC[k];return `<button class="otile" data-ot="${k}"><span class="ic">${s[0]}</span><b>${bi(s[1][0],s[1][1])}</b><small>${bi(s[2][0],s[2][1])}</small>${bd[k]?`<span class="nb">${bd[k]}</span>`:''}</button>`};
+ const grp=(h,ks)=>`<h6>${h}</h6><div class="ogrid">${ks.map(tl).join('')}</div>`;
+ return `<div class="omenu">${grp(bi('العمل','Business'),['ov','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','se','cl','lg'])}</div>`}
+
 const TL={oStats:['الإحصائيات','Statistics'],oProject:['المشروع','Project']};
 let OD='all',OQ='',SP='w',SM='n';
 const startDay=t0=>{const d=new Date(t0);d.setHours(0,0,0,0);return d.getTime()};
@@ -1124,9 +1235,12 @@ async function exportCSV(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""'
  try{if(!window.claude){const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const an=document.createElement('a');an.href=u;an.download='orvan-restaurants.csv';document.body.appendChild(an);an.click();an.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast(t('exported'));return}const d=await window.claude.use('downloads');if(!d){fallback();return}await d.save({filename:'orvan-restaurants.csv',data:csv});toast(t('exported'))}catch(e){if(!e||e.code!=='declined')fallback()}}
 function oPartners(){return S.partners.length?S.partners.map((p,i)=>{const st=p.st||'new';return `<div class="card" style="margin-top:12px"><div class="line"><b>${esc(p.n)} · ${t(p.ty)}</b><span class="tag" style="${st==='ok'?'background:var(--ok-soft);color:var(--ok)':st==='no'?'background:var(--bad-soft);color:var(--bad)':''}">${t(st==='ok'?'stOk':st==='no'?'stNo':'stNew')}</span></div>
  <div class="note">${esc(cityLabel(p.c))} ${esc(p.a||'')} · ${esc(p.p||'')} · <span dir="ltr">${esc(p.m)}</span> · ${new Date(p.t).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</div>
- ${st==='new'?`<div class="grid2" style="margin-top:8px"><button class="btn sm lapis" style="width:100%" data-pst="${i}:ok">${t('approve')}</button><button class="btn sm line" style="width:100%" data-pst="${i}:no">${t('reject')}</button></div>`:''}</div>`}).join(''):`<p class="empty">${t('noData')}</p>`}
-function oCust(){const u=S.user;const d=done();return `<div class="card">${u?`<div class="line"><b>${esc(u.name)}</b><span dir="ltr" class="num">${esc(u.phone)}</span></div>${u.email?`<div class="note" dir="ltr">${esc(u.email)}</div>`:''}
- <div class="line"><span>${t('kAll')}</span><b class="num">${S.orders.length}</b></div><div class="line"><span>${t('kGmv')}</span><b class="num">${jd(d.reduce((a,o)=>a+o.total,0))}</b></div><div class="line"><span>${t('myAddrs')}</span><b class="num">${S.addrs.length}</b></div><div class="line"><span>Pro</span><b>${proOn()?'✓':'—'}</b></div><div class="line"><span>${t('myPts')}</span><b class="num">${S.pts}</b></div>`:`<p class="note">${t('guestS')}</p>`}</div><p class="note" style="margin-top:10px">${t('custNote')}</p>`}
+ ${st==='new'?`<div class="grid2" style="margin-top:8px"><button class="btn sm lapis" style="width:100%" data-pst="${i}:ok">${t('approve')}</button><button class="btn sm line" style="width:100%" data-pst="${i}:no">${t('reject')}</button></div>`:''}<button class="btn sm line" style="width:100%;margin-top:8px;color:var(--bad)" data-pdel="${i}">${bi('حذف الطلب','Remove request')}</button></div>`}).join('')+`<div class="grid2" style="margin-top:14px"><button class="btn sm line" style="width:100%" data-pclear="no">${bi('حذف المرفوضة','Remove rejected')}</button><button class="btn sm line" style="width:100%;color:var(--bad)" data-pclear="all">${bi('حذف الكل','Remove all')}</button></div>`:`<p class="empty">${t('noData')}</p>`}
+function oCust(){const u=S.user,acs=S.accounts||[],d=done();
+ return `<div class="tiles" style="margin-top:0">${tile(acs.length,bi('حسابات مسجّلة','Accounts'))}${tile(S.orders.length,bi('طلبات','Orders'))}${tile(u?1:0,bi('مسجّل الدخول الآن','Signed in now'))}</div>
+ ${acs.length?acs.map(ac=>`<div class="card" style="margin-top:12px"><div class="line"><b>${esc(ac.name)}${u&&u.id===ac.id?` <span class="tag">${bi('الجلسة الحالية','current')}</span>`:''}</b><span dir="ltr" class="num">${esc(ac.phone)}</span></div>${ac.email?`<div class="note" dir="ltr">${esc(ac.email)}</div>`:''}<div class="note">${bi('انضم','Joined')} ${new Date(ac.created).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</div>
+  <div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-acpw="${ac.id}">${bi('إعادة تعيين كلمة المرور','Reset password')}</button><button class="btn sm line" style="width:100%;color:var(--bad)" data-acdel="${ac.id}">${bi('حذف الحساب','Remove account')}</button></div></div>`).join(''):`<p class="empty">${bi('لا توجد حسابات بعد','No accounts yet')}</p>`}
+ <p class="note" style="margin-top:10px">${t('custNote')}</p>`}
 function oSettings(){const c=C();const f=(k,l,st='0.01')=>`<label class="fld">${t(l)}<input type="number" inputmode="decimal" step="${st}" min="0" data-cfg="${k}" value="${c[k]}" dir="ltr"></label>`;
  return `<div class="card"><h5>${t('sFees')}</h5><div class="grid2">${f('svc','sSvc','0.5')}${f('min','sMin')}${f('svcMin','sSvcMin')}${f('svcMax','sSvcMax')}</div></div>
  <div class="card"><h5>${t('deliveryFee')}</h5><div class="grid2">${f('f1','sF1','0.25')}${f('f2','sF2','0.25')}${f('fOut','sFOut','0.25')}${f('f3','sF3','0.25')}</div></div>
