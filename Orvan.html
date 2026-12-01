@@ -460,8 +460,7 @@ details.acc p{margin:8px 0 0;color:var(--ink-2);font-size:14px}
  <section class="sec" style="margin-bottom:0"><div class="grps" id="grps"></div></section>
  <section class="sec" id="kindSec"><h2><span data-t="craving"></span> <small id="kindHint"></small></h2><div class="kinds" id="kinds"></div></section>
  <section class="sec"><h2><span id="rTitle" data-t="restaurants"></span> <small id="rCount" class="num"></small></h2><div class="rlist" id="rlist"></div><h3 class="subh" id="lhead" hidden></h3><div class="rlist" id="llist"></div><button class="btn ghost more" id="moreBtn" hidden></button>
-  <p class="note" id="homeNote" style="margin-top:18px"></p>
-  <details class="note" id="credits"><summary style="cursor:pointer" data-t="photoCredits"></summary><div id="credList" style="margin-top:6px;line-height:1.9"></div></details></section>
+</section>
 </div></main>
 
 <div class="cbar hide" id="cbar"><button id="cartBtn"><span class="cnt num" id="cCnt">0</span><span class="lbl2" data-t="viewCart"></span><span class="num" id="cTot"></span></button></div>
@@ -784,7 +783,7 @@ function home(){head();
  $('#rlist').classList.add('rows');$('#llist').classList.add('rows');$('#rlist').innerHTML=sO.map((r,i)=>rcard(r,i)).join('')||(sL.length?'':`<p class="empty">${t('noMatch')}</p>`);
  $('#lhead').hidden=!sL.length;$('#lhead').textContent=bi('أماكن مُدرجة — القوائم قريباً ('+loL.length+')','Listed places — menus coming soon ('+loL.length+')');$('#llist').innerHTML=sL.map((r,i)=>rcard(r,i)).join('');
  const left=Lr.length-PAGE*PER;const mb=$('#moreBtn');mb.hidden=left<=0;mb.textContent=t('showMore',left);
- $('#homeNote').textContent=t('homeNote');$('#credList').innerHTML=Object.entries(CRED).map(([k,c])=>`${esc(kindName(k))}: <a href="${c.url}" target="_blank" rel="noopener" style="color:var(--lapis)">${esc(c.by)}</a> · ${esc(c.lic)}`).join('<br>')}
+ }
 function feeTag(r){const f=deliveryFor(r,99);const e=etaRange(r);return (f===0?`<span class="tag free">${t('freePro')}</span>`:`<span class="tag fee num">${t('delivery')} ${jd(baseFee(r))}</span>`)+`<span class="tag tm num">${e[0]}–${e[1]} ${t('min')}</span>`}
 const cuisines=r=>{if(!r.items.length)return r.tags.slice(0,3).join(L()==='en'?', ':'، ');const ks=[...new Set(r.items.map(i=>i.img))];return ks.slice(0,3).map(kindName).join(L()==='en'?', ':'، ')};
 function rcard(r,i){const n=nearest(r),e=etaRange(r),f=deliveryFor(r,99),lo=!r.items.length;
@@ -814,7 +813,7 @@ function openRest(k,from){const r=rest(k);if(!r)return;
   <div class="rhead" style="padding-top:6px">
    <div class="note" style="margin-top:8px">${t('nearest')}: <b style="color:var(--ink)">${esc(areaName(n.area))}${cm()}${cityName(n.city)}</b></div>
    ${r.br&&r.br.length?`<details class="note" style="margin-top:6px"><summary style="cursor:pointer;color:var(--lapis);font-weight:600">${t('branches',r.br.length+1)}</summary><div class="meta" style="margin-top:8px">${sites(r).map(s=>`<span class="tag">${esc(areaName(s.area))} · ${cityName(s.city)}${s===n?' ★':''}</span>`).join('')}</div></details>`:''}
-   <span class="src">${r.items.length?t('pricesFrom'):(L()==='en'?'Listed from':'مُدرج من')} <a href="${r.src}" target="_blank" rel="noopener">${host(r.src)}</a> · 29/11/2026</span></div>
+</div>
   ${r.items.length?'':`<div class="note" style="margin:16px 4px;padding:14px;border-radius:14px;background:var(--card,#f4f4f8);text-align:center">${L()==='en'?'Menu and prices coming soon. This place is listed so you can find it; ordering opens once its menu is added.':'القائمة والأسعار قريباً. هذا المكان مُدرج للتعريف به، ويُفتح الطلب عند إضافة قائمته.'}</div>`}<div class="stabs">${groups.map(([g],i)=>`<button data-sec="${i}" class="${i?'':'on'}">${esc(g)}</button>`).join('')}</div>
   ${groups.map(([g,its],si)=>`<section class="msec" id="sec${si}"><h4>${esc(g)}</h4>${its.map(([it,ii])=>itemHTML(r,it,ii)).join('')}</section>`).join('')}</div>`,from,{rk:k});
  P.addEventListener('click',ev=>{const b=ev.target.closest('[data-sec]');if(ev.target.closest('[data-cam]'))return;if(b){P.querySelectorAll('.stabs button').forEach(x=>x.classList.toggle('on',x===b));const s=P.querySelector('#sec'+b.dataset.sec);P.scrollTo({top:s.offsetTop-120,behavior:'smooth'});return}
