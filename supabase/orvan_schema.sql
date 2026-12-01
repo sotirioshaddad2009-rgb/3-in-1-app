@@ -1,0 +1,81 @@
+-- Orvan schema (prepared, NOT yet applied). Apply only to the project chosen for Orvan.
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null,
+  phone text unique,
+  role text not null default 'customer' check (role in ('customer','owner')),
+  lang text not null default 'ar',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.restaurants (
+  k text primary key,
+  city text not null,
+  area text,
+  listing_only boolean not null default false,
+  active boolean not null default true,
+  data jsonb not null,               -- name, tags, items, branches, source
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.orders (
+  id text primary key,
+  user_id uuid not null references public.profiles(id) on delete set null,
+  restaurant_k text references public.restaurants(k) on delete set null,
+  status text not null default 'live' check (status in ('live','done','cancelled')),
+  total numeric(10,2) not null,
+  data jsonb not null,               -- items, address, fees, notes, payment
+  created_at timestamptz not null default now()
+);
+create index if not exists orders_user_idx on public.orders(user_id, created_at desc);
+create index if not exists orders_rest_idx on public.orders(restaurant_k, created_at desc);
+
+create table if not exists public.partner_requests (
+  id uuid primary key default gen_random_uuid(),
+  status text not null default 'new' check (status in ('new','ok','no')),
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.app_config (key text primary key, value jsonb not null);
+
+create or replace function public.is_owner() returns boolean
+language sql stable security definer set search_path = public as
+$$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'owner') $$;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, name, phone)
+  values (new.id, coalesce(new.raw_user_meta_data->>'name','Customer'), new.raw_user_meta_data->>'phone');
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute function public.handle_new_user();
+
+alter table public.profiles enable row level security;
+alter table public.restaurants enable row level security;
+alter table public.orders enable row level security;
+alter table public.partner_requests enable row level security;
+alter table public.app_config enable row level security;
+
+create policy "own profile read" on public.profiles for select using (id = auth.uid() or public.is_owner());
+create policy "own profile update" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid() and role = 'customer');
+create policy "owner manages profiles" on public.profiles for all using (public.is_owner());
+
+create policy "anyone reads active restaurants" on public.restaurants for select using (active or public.is_owner());
+create policy "owner manages restaurants" on public.restaurants for all using (public.is_owner());
+
+create policy "customer reads own orders" on public.orders for select using (user_id = auth.uid() or public.is_owner());
+create policy "customer creates own orders" on public.orders for insert with check (user_id = auth.uid());
+create policy "owner manages orders" on public.orders for update using (public.is_owner());
+create policy "owner deletes orders" on public.orders for delete using (public.is_owner());
+
+create policy "anyone submits partner request" on public.partner_requests for insert with check (true);
+create policy "owner manages partner requests" on public.partner_requests for all using (public.is_owner());
+
+create policy "anyone reads config" on public.app_config for select using (true);
+create policy "owner manages config" on public.app_config for all using (public.is_owner());

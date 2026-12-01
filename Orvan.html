@@ -157,6 +157,24 @@ html[lang=ar] .pbar i{transform-origin:right}@keyframes pw{from{transform:scaleX
 .dng{background:var(--bad)!important;color:#fff!important}
 .pwrow{position:relative}.pwrow button{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink-3);font:600 12px/1 var(--f)}
 .me-head .sw2,.me-head svg{pointer-events:none}
+
+.patbox{display:grid;place-items:center;padding:6px 0 2px}
+.pat{width:min(72vw,260px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.pat .halo{fill:none;stroke:var(--lapis);stroke-width:2;opacity:0;transition:opacity .2s}
+.pat .dt{fill:var(--ink-3);transition:fill .2s,r .2s}
+.pat g.on .dt{fill:var(--lapis)}.pat g.on .halo{opacity:.55;animation:halo 1.4s ease-out infinite}
+.pat .idle .dt{animation:breath 2.6s ease-in-out infinite}
+.pat .trail{fill:none;stroke:url(#pg);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.pat .live{stroke:var(--lapis);stroke-width:5;stroke-linecap:round;opacity:.45}
+.pat.bad .trail{stroke:var(--bad)}.pat.bad g.on .dt{fill:var(--bad)}.pat.bad{animation:shk .42s}
+.pat.good .trail{stroke:var(--ok)}.pat.good g.on .dt{fill:var(--ok)}
+@keyframes halo{from{r:10;opacity:.6}to{r:26;opacity:0}}
+@keyframes breath{0%,100%{r:7}50%{r:9}}
+@keyframes shk{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.pmsg{text-align:center;font:600 14px/1.4 var(--f);color:var(--ink-2);min-height:20px;margin:2px 0 0}
+.pmsg.err{color:var(--bad)}.pmsg.ok{color:var(--ok)}
+.meth{display:flex;gap:6px;justify-content:center;margin-top:4px}.meth button{border:0;background:none;font:600 13px/1 var(--f);color:var(--ink-3);padding:8px 10px;border-radius:99px}.meth button[aria-pressed=true]{background:var(--mist);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.pat g.on .halo,.pat .idle .dt,.pat.bad{animation:none}}
 .cover.nocv{background:linear-gradient(135deg,var(--lapis,#2D2AE8),#7b79ff);aspect-ratio:auto;height:110px}
 .logo{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:20px;overflow:hidden;background:var(--lg,#2D2AE8);color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);flex:none}
 .logo img{width:100%;height:100%;object-fit:cover;background:#fff}
@@ -666,35 +684,66 @@ function profileSheet(after){const u=S.user||{};const sh=sheet(t('signIn'),`<div
 async function hashPw(pw,salt){const s=salt+':'+pw;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
  let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 'f'+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
 const rndSalt=()=>Math.random().toString(36).slice(2,10);
+const hasPat=ac=>!!(ac&&ac.phash);
+function patPad(host,cb,min=4){host.innerHTML=`<svg class="pat idle" viewBox="0 0 240 240" role="img" aria-label="${bi('لوحة نمط الدخول','Pattern pad')}"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D2AE8"/><stop offset="1" stop-color="#F5A623"/></linearGradient></defs><polyline class="trail" points=""/><line class="live" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>${[...Array(9)].map((_,i)=>`<g data-d="${i}"><circle class="halo" cx="${40+(i%3)*80}" cy="${40+Math.floor(i/3)*80}" r="12"/><circle class="dt" cx="${40+(i%3)*80}" cy="${40+Math.floor(i/3)*80}" r="8"/></g>`).join('')}</svg>`;
+ const svg0=host.firstChild,tr=svg0.querySelector('.trail'),lv=svg0.querySelector('.live');let seq=[],act=false;const P=i=>[40+(i%3)*80,40+Math.floor(i/3)*80];
+ const pt=e=>{const r=svg0.getBoundingClientRect();return [(e.clientX-r.left)/r.width*240,(e.clientY-r.top)/r.height*240]};
+ const hit=([x,y])=>{for(let i=0;i<9;i++){const [px,py]=P(i);if(Math.hypot(px-x,py-y)<30)return i}return null};
+ const draw=()=>{tr.setAttribute('points',seq.map(i=>P(i).join(',')).join(' '));svg0.querySelectorAll('g').forEach(g=>g.classList.toggle('on',seq.includes(+g.dataset.d)))};
+ const reset=()=>{seq=[];svg0.classList.remove('bad','good');svg0.classList.add('idle');draw();lv.setAttribute('visibility','hidden')};
+ const add=i=>{if(i==null||seq.includes(i))return;const l=seq[seq.length-1];if(l!=null){const [x1,y1]=P(l),[x2,y2]=P(i);const mid=[(x1+x2)/2,(y1+y2)/2];for(let k=0;k<9;k++){const [px,py]=P(k);if(!seq.includes(k)&&k!==i&&k!==l&&Math.hypot(px-mid[0],py-mid[1])<2&&Math.abs((y2-y1)*(px-x1)-(x2-x1)*(py-y1))<1)seq.push(k)}}seq.push(i);vibe();draw()};
+ svg0.addEventListener('pointerdown',e=>{e.preventDefault();try{svg0.setPointerCapture(e.pointerId)}catch(x){}reset();svg0.classList.remove('idle');act=true;add(hit(pt(e)))});
+ svg0.addEventListener('pointermove',e=>{if(!act)return;const p=pt(e);add(hit(p));const l=seq[seq.length-1];if(l!=null){const [x,y]=P(l);lv.setAttribute('x1',x);lv.setAttribute('y1',y);lv.setAttribute('x2',p[0]);lv.setAttribute('y2',p[1]);lv.setAttribute('visibility','visible')}});
+ const end=()=>{if(!act)return;act=false;lv.setAttribute('visibility','hidden');if(seq.length<min){c.fail(bi('اربط '+min+' نقاط على الأقل','Connect at least '+min+' dots'));return}cb(seq.join(''))};
+ svg0.addEventListener('pointerup',end);svg0.addEventListener('pointercancel',end);
+ const c={reset,fail(m){svg0.classList.add('bad');svg0.classList.remove('idle');vibe();cb.msg&&cb.msg(m,'err');setTimeout(reset,650)},good(){svg0.classList.add('good')}};return c}
 function loginSheet(after){if(S.user){profileSheet(after);return}
- let mode=(S.accounts&&S.accounts.length)?'in':'up',busy=false;
+ let mode=(S.accounts&&S.accounts.length)?'in':'up',meth='pat',busy=false,p1=null,pOk=null,tries={},lockU={};
  const sh=sheet(t('signIn'),'<div id="lgBody"></div>');
- const draw=()=>{sh.querySelector('.sh-h h3').textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn');
-  const pw=`<label class="fld">${bi('كلمة المرور','Password')}<span class="pwrow"><input id="lgPw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" dir="ltr" ${mode==='up'?`placeholder="${bi('٦ أحرف على الأقل','At least 6 characters')}"`:''} style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
+ const msg=(m,k)=>{const e=sh.querySelector('#pmsg');if(e){e.textContent=m||'';e.className='pmsg'+(k?' '+k:'')}};
+ let pad=null;
+ const ids=()=>mode==='up'?`<label class="fld">${t('name')}<input id="lgN" autocomplete="name"></label><label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX"></label><label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email"></label>`:`<label class="fld">${bi('رقم الهاتف أو البريد','Phone or email')}<input id="lgId" dir="ltr" autocomplete="username"></label>`;
+ const keep={};const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});p1=null;pOk=null;sh.querySelector('.sh-h h3').textContent=mode==='up'?bi('إنشاء حساب','Create account'):t('signIn');
+  const pw=`<label class="fld">${bi('كلمة المرور','Password')}<span class="pwrow"><input id="lgPw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" dir="ltr" style="width:100%"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
   sh.querySelector('#lgBody').innerHTML=`<div class="stack"><div class="lang"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div>
    <div class="seg"><button data-lm="in" aria-pressed="${mode==='in'}">${t('signIn')}</button><button data-lm="up" aria-pressed="${mode==='up'}">${bi('حساب جديد','New account')}</button></div>
-   ${mode==='up'?`<label class="fld">${t('name')}<input id="lgN" autocomplete="name"></label><label class="fld">${t('phone')}<input id="lgP" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="07XXXXXXXX"></label><label class="fld">${t('email')}<input id="lgE" type="email" dir="ltr" autocomplete="email"></label>`:`<label class="fld">${bi('رقم الهاتف أو البريد','Phone or email')}<input id="lgId" dir="ltr" autocomplete="username"></label>`}
-   ${pw}<button class="btn lapis" id="lgGo">${mode==='up'?bi('إنشاء الحساب','Create account'):t('signIn')}</button>
-   <p class="fine" style="text-align:start">${bi('حسابك محفوظ على هذا الجهاز. نسيت كلمة المرور؟ تواصل مع الإدارة لإعادة تعيينها.','Your account is stored on this device. Forgot your password? Ask the owner to reset it.')}</p></div>`};
+   ${ids()}
+   <div class="meth"><button data-meth="pat" aria-pressed="${meth==='pat'}">${bi('✦ مفتاح بالرسم','✦ Draw key')}</button><button data-meth="pw" aria-pressed="${meth==='pw'}">${bi('كلمة مرور','Password')}</button></div>
+   ${meth==='pat'?`<div class="patbox" id="pad"></div><p class="pmsg" id="pmsg">${mode==='up'?bi('ارسم مفتاحك السري (٤ نقاط أو أكثر)','Draw your secret key (4+ dots)'):bi('ارسم مفتاحك لتدخل','Draw your key to enter')}</p>`:pw}
+   ${meth==='pw'||mode==='up'?`<button class="btn lapis" id="lgGo" ${meth==='pat'?'disabled':''}>${mode==='up'?bi('إنشاء الحساب','Create account'):t('signIn')}</button>`:''}
+   <p class="fine" style="text-align:start">${bi('حسابك محفوظ على هذا الجهاز. نسيت المفتاح أو كلمة المرور؟ تواصل مع الإدارة لإعادة التعيين.','Your account is stored on this device. Forgot your key or password? Ask the owner to reset it.')}</p></div>`;
+  Object.entries(keep).forEach(([i,v])=>{const x=sh.querySelector('#'+i);if(x)x.value=v});
+  if(meth==='pat'){const cb=async seq=>{
+    if(mode==='up'){if(!p1){p1=seq;msg(bi('أعد الرسم للتأكيد','Draw again to confirm'),'');pad.reset();return}
+      if(p1!==seq){p1=null;pad.fail(bi('لم يتطابق، ابدأ من جديد','No match — start again'));setTimeout(()=>msg(bi('ارسم مفتاحك السري (٤ نقاط أو أكثر)','Draw your secret key (4+ dots)'),''),700);return}
+      pOk=seq;pad.good();msg(bi('تم تأكيد المفتاح ✓','Key confirmed ✓'),'ok');const g=sh.querySelector('#lgGo');if(g)g.disabled=false;return}
+    const idv=sh.querySelector('#lgId').value.trim();if(!idv){pad.fail('');msg(bi('اكتب رقم هاتفك أولاً','Enter your phone first'),'err');return}
+    await attempt(idv,'pat',seq)};
+   cb.msg=msg;pad=patPad(sh.querySelector('#pad'),cb)}};
+ const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after()};
+ const attempt=async(idv,kind,secret)=>{if(busy)return;const dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));const key=ac?ac.id:'x'+idv;
+  if(Date.now()<(lockU[key]||0)){const m=bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds');if(pad){pad.fail(m)}else toast(m);return}
+  busy=true;let ok=false;if(ac){if(kind==='pat'&&hasPat(ac))ok=(await hashPw('pat:'+secret,ac.salt))===ac.phash;if(kind==='pw'&&ac.hash)ok=(await hashPw(secret,ac.salt))===ac.hash}busy=false;
+  if(ok){tries[key]=0;if(pad)pad.good();setTimeout(()=>finish(ac),pad?350:0);return}
+  tries[key]=(tries[key]||0)+1;if(tries[key]>=5){lockU[key]=Date.now()+30000;tries[key]=0}
+  const m=ac&&kind==='pat'&&!hasPat(ac)?bi('هذا الحساب بلا مفتاح رسم — استخدم كلمة المرور','This account has no draw key — use password'):bi('بيانات غير صحيحة','Wrong details');
+  if(pad){pad.fail(m);msg(m,'err')}else{sh.querySelector('#lgPw').classList.add('bad');toast(m)}};
  draw();
  sh.addEventListener('click',async e=>{let b;
-  if(b=e.target.closest('[data-lang]')){S.lang=b.dataset.lang;save();renderAll();sh.querySelector('.sh-h').querySelector('.x').setAttribute('aria-label','x');draw();return}
+  if(b=e.target.closest('[data-lang]')){S.lang=b.dataset.lang;save();renderAll();draw();return}
   if(b=e.target.closest('[data-lm]')){mode=b.dataset.lm;draw();return}
+  if(b=e.target.closest('[data-meth]')){meth=b.dataset.meth;draw();return}
   if(e.target.closest('[data-showpw]')){const i=sh.querySelector('#lgPw');i.type=i.type==='password'?'text':'password';return}
   if(!e.target.closest('#lgGo')||busy)return;
-  const pwv=sh.querySelector('#lgPw').value;
-  if(mode==='up'){const n=sh.querySelector('#lgN'),p=sh.querySelector('#lgP'),em=sh.querySelector('#lgE').value.trim();const pv=p.value.replace(/\D/g,'');
-   const okN=n.value.trim().length>1,okP=/^07[789]\d{7}$/.test(pv),okE=!em||/^\S+@\S+\.\S+$/.test(em),okW=pwv.length>=6;
-   n.classList.toggle('bad',!okN);p.classList.toggle('bad',!okP);sh.querySelector('#lgPw').classList.toggle('bad',!okW);
-   if(!okN){toast(t('nameBad'));return}if(!okP){toast(t('phoneBad'));return}if(!okE){toast(bi('البريد غير صحيح','Invalid email'));return}if(!okW){toast(bi('كلمة المرور ٦ أحرف على الأقل','Password must be at least 6 characters'));return}
-   if((S.accounts||[]).some(x=>x.phone===pv||(em&&x.email&&x.email.toLowerCase()===em.toLowerCase()))){toast(bi('هذا الحساب موجود، سجّل الدخول','Account already exists — sign in'));mode='in';draw();return}
-   busy=true;const salt=rndSalt(),hash=await hashPw(pwv,salt);const ac={id:'U'+Date.now().toString(36),name:n.value.trim(),phone:pv,email:em,salt,hash,created:Date.now()};(S.accounts=S.accounts||[]).push(ac);logA('admin','account created '+ac.name);
-   S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after();return}
-  const idv=sh.querySelector('#lgId').value.trim(),dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));
-  busy=true;const ok=ac&&(await hashPw(pwv,ac.salt))===ac.hash;busy=false;
-  if(!ok){sh.querySelector('#lgPw').classList.add('bad');toast(bi('الرقم أو كلمة المرور غير صحيحة','Wrong phone/email or password'));return}
-  S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after()});
- sh.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=sh.querySelector('#lgGo');g&&g.click()}})}
+  if(mode==='in'){await attempt(sh.querySelector('#lgId').value.trim(),'pw',sh.querySelector('#lgPw').value);return}
+  const n=sh.querySelector('#lgN'),p=sh.querySelector('#lgP'),em=sh.querySelector('#lgE').value.trim();const pv=p.value.replace(/\D/g,'');const pwv=meth==='pw'?sh.querySelector('#lgPw').value:'';
+  const okN=n.value.trim().length>1,okP=/^07[789]\d{7}$/.test(pv),okE=!em||/^\S+@\S+\.\S+$/.test(em),okW=meth==='pat'?!!pOk:pwv.length>=6;
+  n.classList.toggle('bad',!okN);p.classList.toggle('bad',!okP);
+  if(!okN){toast(t('nameBad'));return}if(!okP){toast(t('phoneBad'));return}if(!okE){toast(bi('البريد غير صحيح','Invalid email'));return}if(!okW){toast(meth==='pat'?bi('ارسم المفتاح وأكّده','Draw and confirm your key'):bi('كلمة المرور ٦ أحرف على الأقل','Password must be at least 6 characters'));return}
+  if((S.accounts||[]).some(x=>x.phone===pv||(em&&x.email&&x.email.toLowerCase()===em.toLowerCase()))){toast(bi('هذا الحساب موجود، سجّل الدخول','Account already exists — sign in'));mode='in';draw();return}
+  busy=true;const salt=rndSalt();const ac={id:'U'+Date.now().toString(36),name:n.value.trim(),phone:pv,email:em,salt,hash:meth==='pw'?await hashPw(pwv,salt):'',phash:meth==='pat'?await hashPw('pat:'+pOk,salt):'',created:Date.now()};busy=false;
+  (S.accounts=S.accounts||[]).push(ac);logA('admin','account created '+ac.name);finish(ac)});
+ sh.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=sh.querySelector('#lgGo');g&&!g.disabled&&g.click()}})}
 /* ================= location picker (city + area) ================= */
 let LF={city:'',area:''};
 const siteMatch=(r,f)=>!f.city||sites(r).some(s=>s.city===f.city&&(!f.area||s.area===f.area));
@@ -981,7 +1030,7 @@ function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),
   if(b=e.target.closest('[data-pdel]')){const p=S.partners[+b.dataset.pdel];confirmSheet(bi('حذف طلب الشراكة','Remove partner request'),esc(p.n),bi('حذف','Remove'),()=>{S.partners.splice(+b.dataset.pdel,1);logA('partner','removed '+p.n);save();toast(bi('تم الحذف','Removed'));draw()});return}
   if(b=e.target.closest('[data-pclear]')){const k=b.dataset.pclear;const n=S.partners.filter(p=>k==='all'||(p.st||'new')===k).length;if(!n)return;confirmSheet(bi('حذف طلبات الشراكة','Remove partner requests'),bi('سيتم حذف '+n+' طلب.','This will remove '+n+' request(s).'),bi('حذف','Remove'),()=>{S.partners=S.partners.filter(p=>!(k==='all'||(p.st||'new')===k));logA('partner','removed '+n+' ('+k+')');save();toast(bi('تم الحذف','Removed'));draw()});return}
   if(b=e.target.closest('[data-acdel]')){const ac=S.accounts.find(x=>x.id===b.dataset.acdel);confirmSheet(bi('حذف حساب زبون','Remove customer account'),esc(ac.name)+' · '+esc(ac.phone),bi('حذف','Remove'),()=>{S.accounts=S.accounts.filter(x=>x.id!==ac.id);if(S.user&&S.user.id===ac.id)S.user=null;logA('admin','account removed '+ac.name);save();head();toast(bi('تم الحذف','Removed'));draw()});return}
-  if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
+  if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);ac.phash='';logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
   if(e.target.closest('[data-clgo]')){clRun(P,draw);return}
   if(b=e.target.closest('[data-clrm]')){clRemovePlaces(draw);return}
   if(b=e.target.closest('[data-of]')){OF=b.dataset.of;draw();return}
@@ -1238,7 +1287,7 @@ function oPartners(){return S.partners.length?S.partners.map((p,i)=>{const st=p.
  ${st==='new'?`<div class="grid2" style="margin-top:8px"><button class="btn sm lapis" style="width:100%" data-pst="${i}:ok">${t('approve')}</button><button class="btn sm line" style="width:100%" data-pst="${i}:no">${t('reject')}</button></div>`:''}<button class="btn sm line" style="width:100%;margin-top:8px;color:var(--bad)" data-pdel="${i}">${bi('حذف الطلب','Remove request')}</button></div>`}).join('')+`<div class="grid2" style="margin-top:14px"><button class="btn sm line" style="width:100%" data-pclear="no">${bi('حذف المرفوضة','Remove rejected')}</button><button class="btn sm line" style="width:100%;color:var(--bad)" data-pclear="all">${bi('حذف الكل','Remove all')}</button></div>`:`<p class="empty">${t('noData')}</p>`}
 function oCust(){const u=S.user,acs=S.accounts||[],d=done();
  return `<div class="tiles" style="margin-top:0">${tile(acs.length,bi('حسابات مسجّلة','Accounts'))}${tile(S.orders.length,bi('طلبات','Orders'))}${tile(u?1:0,bi('مسجّل الدخول الآن','Signed in now'))}</div>
- ${acs.length?acs.map(ac=>`<div class="card" style="margin-top:12px"><div class="line"><b>${esc(ac.name)}${u&&u.id===ac.id?` <span class="tag">${bi('الجلسة الحالية','current')}</span>`:''}</b><span dir="ltr" class="num">${esc(ac.phone)}</span></div>${ac.email?`<div class="note" dir="ltr">${esc(ac.email)}</div>`:''}<div class="note">${bi('انضم','Joined')} ${new Date(ac.created).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</div>
+ ${acs.length?acs.map(ac=>`<div class="card" style="margin-top:12px"><div class="line"><b>${esc(ac.name)}${u&&u.id===ac.id?` <span class="tag">${bi('الجلسة الحالية','current')}</span>`:''}</b><span dir="ltr" class="num">${esc(ac.phone)}</span></div>${ac.email?`<div class="note" dir="ltr">${esc(ac.email)}</div>`:''}<div class="note">${ac.phash?bi('✦ مفتاح رسم','✦ Draw key'):''}${ac.phash&&ac.hash?' · ':''}${ac.hash?bi('كلمة مرور','Password'):''}</div><div class="note">${bi('انضم','Joined')} ${new Date(ac.created).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</div>
   <div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-acpw="${ac.id}">${bi('إعادة تعيين كلمة المرور','Reset password')}</button><button class="btn sm line" style="width:100%;color:var(--bad)" data-acdel="${ac.id}">${bi('حذف الحساب','Remove account')}</button></div></div>`).join(''):`<p class="empty">${bi('لا توجد حسابات بعد','No accounts yet')}</p>`}
  <p class="note" style="margin-top:10px">${t('custNote')}</p>`}
 function oSettings(){const c=C();const f=(k,l,st='0.01')=>`<label class="fld">${t(l)}<input type="number" inputmode="decimal" step="${st}" min="0" data-cfg="${k}" value="${c[k]}" dir="ltr"></label>`;
