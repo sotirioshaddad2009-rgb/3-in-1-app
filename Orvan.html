@@ -723,8 +723,12 @@ function loginSheet(after){if(S.user){profileSheet(after);return}
  const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};save();sh.close();head();home();after&&after()};
  const attempt=async(idv,kind,secret)=>{if(busy)return;const dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));const key=ac?ac.id:'x'+idv;
   if(Date.now()<(lockU[key]||0)){const m=bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds');if(pad){pad.fail(m)}else toast(m);return}
-  busy=true;let ok=false;if(ac){if(kind==='pat'&&hasPat(ac))ok=(await hashPw('pat:'+secret,ac.salt))===ac.phash;if(kind==='pw'&&ac.hash)ok=(await hashPw(secret,ac.salt))===ac.hash}busy=false;
-  if(ok){tries[key]=0;if(pad)pad.good();setTimeout(()=>finish(ac),pad?350:0);return}
+  busy=true;let ok=false,cac=ac,ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret(kind,secret);
+  if(ph){const cr=await cloudSignin(ph,sec);if(cr.ok){ok=true;if(!cac){const salt=rndSalt();cac={id:S.cloud.uid,name:S.cloud.name||'Customer',phone:ph,email:'',salt,hash:kind==='pw'?await hashPw(secret,salt):'',phash:kind==='pat'?await hashPw('pat:'+secret,salt):'',created:Date.now()};(S.accounts=S.accounts||[]).push(cac)}else{cac.id=S.cloud.uid}}
+   else if(cr.net||cr.status>=500){}else if(cr.status===400&&!ac){busy=false;tries[key]=(tries[key]||0)+1;const m=bi('بيانات غير صحيحة','Wrong details');if(pad){pad.fail(m);msg(m,'err')}else toast(m);return}}
+  if(!ok&&ac){if(kind==='pat'&&hasPat(ac))ok=(await hashPw('pat:'+secret,ac.salt))===ac.phash;if(kind==='pw'&&ac.hash)ok=(await hashPw(secret,ac.salt))===ac.hash;if(ok&&ph&&!S.cloud){const cs=await cloudSignup(ac.name,ph,ac.email||'',sec);if(cs.ok)await cloudSignin(ph,sec)}}
+  busy=false;
+  if(ok){tries[key]=0;if(pad)pad.good();setTimeout(()=>finish(cac),pad?350:0);return}
   tries[key]=(tries[key]||0)+1;if(tries[key]>=5){lockU[key]=Date.now()+30000;tries[key]=0}
   const m=ac&&kind==='pat'&&!hasPat(ac)?bi('هذا الحساب بلا مفتاح رسم — استخدم كلمة المرور','This account has no draw key — use password'):bi('بيانات غير صحيحة','Wrong details');
   if(pad){pad.fail(m);msg(m,'err')}else{sh.querySelector('#lgPw').classList.add('bad');toast(m)}};
@@ -741,7 +745,10 @@ function loginSheet(after){if(S.user){profileSheet(after);return}
   n.classList.toggle('bad',!okN);p.classList.toggle('bad',!okP);
   if(!okN){toast(t('nameBad'));return}if(!okP){toast(t('phoneBad'));return}if(!okE){toast(bi('البريد غير صحيح','Invalid email'));return}if(!okW){toast(meth==='pat'?bi('ارسم المفتاح وأكّده','Draw and confirm your key'):bi('كلمة المرور ٦ أحرف على الأقل','Password must be at least 6 characters'));return}
   if((S.accounts||[]).some(x=>x.phone===pv||(em&&x.email&&x.email.toLowerCase()===em.toLowerCase()))){toast(bi('هذا الحساب موجود، سجّل الدخول','Account already exists — sign in'));mode='in';draw();return}
-  busy=true;const salt=rndSalt();const ac={id:'U'+Date.now().toString(36),name:n.value.trim(),phone:pv,email:em,salt,hash:meth==='pw'?await hashPw(pwv,salt):'',phash:meth==='pat'?await hashPw('pat:'+pOk,salt):'',created:Date.now()};busy=false;
+  busy=true;const sec=cloudSecret(meth==='pat'?'pat':'pw',meth==='pat'?pOk:pwv);const cr=await cloudSignup(n.value.trim(),pv,em,sec);
+  if(cr.status===409){busy=false;toast(bi('هذا الحساب موجود، سجّل الدخول','Account already exists — sign in'));mode='in';draw();return}
+  if(cr.ok)await cloudSignin(pv,sec);
+  const salt=rndSalt();const ac={id:'U'+Date.now().toString(36),name:n.value.trim(),phone:pv,email:em,salt,hash:meth==='pw'?await hashPw(pwv,salt):'',phash:meth==='pat'?await hashPw('pat:'+pOk,salt):'',created:Date.now()};busy=false;
   (S.accounts=S.accounts||[]).push(ac);logA('admin','account created '+ac.name);finish(ac)});
  sh.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=sh.querySelector('#lgGo');g&&!g.disabled&&g.click()}})}
 /* ================= location picker (city + area) ================= */
@@ -902,11 +909,11 @@ function placeOrder(T){const r=T.r,n=nearest(r),f=baseFee(r);const now=Date.now(
  const tr=TRAVEL[band(n)];const accept=rnd(60,150)*1e3;const prepMs=rnd(prep[0],prep[1])*6e4;const pickup=rnd(2,5)*6e4;const travel=Math.max(6,rnd(tr[0],tr[1])-(proOn()?3:0))*6e4;
  const o={id:'OR'+String(now).slice(-6),r:r.k,cust:S.user?{n:S.user.name,p:S.user.phone}:null,branch:n,items:S.cart.items.map(c=>({...c})),noteRest:S.cart.noteRest||'',noteDriver:S.cart.noteDriver||'',unavail:S.unavail,pay:S.pay,sub:T.sub,del:T.del,svc:T.svc,red:T.red,total:T.total,pts:T.pts,proSave:T.proSave,
   addr:{...addr()},at:now,t1:now+accept,t2:now+accept+prepMs+pickup,t3:now+accept+prepMs+pickup+travel,promised:now+accept+prepMs+pickup+travel,driver:DRIVERS[Math.floor(Math.random()*DRIVERS.length)],plate:Math.floor(rnd(10,99))+'-'+Math.floor(rnd(10000,99999)),seen:0,status:'live'};
- if(T.red)S.pts-=T.red*100;if(proOn())S.proSave=(S.proSave||0)+T.proSave;S.orders.unshift(o);S.cart=null;save();cartBar();head();badge();
+ if(T.red)S.pts-=T.red*100;if(proOn())S.proSave=(S.proSave||0)+T.proSave;S.orders.unshift(o);cloudPushOrder(o);S.cart=null;save();cartBar();head();badge();
  push('Orvan · '+t('stage0'),`${rName(r)} · ${o.id}`);logA('order',o.id+' · '+r.en+' · '+o.total.toFixed(2));openTrack(o.id)}
 function stageOf(o,now=Date.now()){if(o.status==='cancelled')return -1;return now<o.t1?0:now<o.t2?1:now<o.t3?2:3}
 function tick(){let ch=false;S.orders.forEach(o=>{if(o.status!=='live')return;const s=stageOf(o);if(s>o.seen){o.seen=s;ch=true;const r=rest(o.r);
-  if(s===3){o.status='done';S.pts+=o.pts;S.ptsLog.unshift({t:Date.now(),n:o.pts,w:o.r});const late=(Date.now()-o.promised)/6e4;if(proOn()&&late>15){S.pts+=100;S.ptsLog.unshift({t:Date.now(),n:100,w:'late'})}}
+  if(s===3){o.status='done';cloudStatus(o.id,'done');S.pts+=o.pts;S.ptsLog.unshift({t:Date.now(),n:o.pts,w:o.r});const late=(Date.now()-o.promised)/6e4;if(proOn()&&late>15){S.pts+=100;S.ptsLog.unshift({t:Date.now(),n:100,w:'late'})}}
   push('Orvan · '+t('stage'+s),s===3?t('earned',o.pts):s===2?t('stage2s',o.driver[L()==='en'?1:0],labelName(o.addr.label)):`${rName(r)} · ${t('stage'+s+'s')}`)}});
  if(ch){save();head();badge()}
  const P=$('.page[data-trk]');if(P)drawTrack(P);const O=$('.page[data-o]');if(O)drawOrders(O)}
@@ -914,7 +921,7 @@ setInterval(tick,5000);document.addEventListener('visibilitychange',()=>{if(!doc
 function badge(){const n=S.orders.filter(o=>o.status==='live').length;const b=$('#oBd');b.hidden=!n;b.textContent=n}
 const clock=ms=>new Date(ms).toLocaleTimeString(L()==='en'?'en-GB':'ar-JO',{hour:'numeric',minute:'2-digit'});
 function openTrack(id,from){$$('.page[data-trk]').forEach(p=>p.remove());const P=page(`<div class="wrap">${ph(t('track'))}<div id="tbody"></div></div>`,from,{trk:id});drawTrack(P);
- P.addEventListener('click',e=>{if(e.target.closest('#cancelO')){const o=S.orders.find(x=>x.id===id);if(stageOf(o)===0){o.status='cancelled';if(o.red)S.pts+=o.red*100;logA('cancel',o.id);save();badge();head();toast(t('cancelled'));drawTrack(P)}else toast(t('cancelOnly'))}
+ P.addEventListener('click',e=>{if(e.target.closest('#cancelO')){const o=S.orders.find(x=>x.id===id);if(stageOf(o)===0){o.status='cancelled';cloudStatus(o.id,'cancelled');if(o.red)S.pts+=o.red*100;logA('cancel',o.id);save();badge();head();toast(t('cancelled'));drawTrack(P)}else toast(t('cancelOnly'))}
   if(e.target.closest('[data-demo]'))toast(t('demoDriver'))})}
 function drawTrack(P){const o=S.orders.find(x=>x.id===P.dataset.trk);if(!o)return;const r=rest(o.r),now=Date.now(),s=stageOf(o);
  const prog=s<0?0:Math.min(1,(now-o.at)/(o.t3-o.at));const left=Math.max(0,Math.ceil((o.t3-now)/6e4));const drv=o.driver[L()==='en'?1:0];
@@ -979,7 +986,7 @@ $('#addrBtn').onclick=()=>S.addrs.length?addrPicker():addrEdit(null);
 /* ================= account ================= */
 function openMe(){$$('.page[data-m]').forEach(p=>p.remove());const P=page(`<div class="wrap">${ph(t('tMe'))}<div id="mbody"></div></div>`,null,{m:1});syncTabs('me');drawMe(P);
  P.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
-  ({login:()=>loginSheet(()=>drawMe(P)),profile:()=>loginSheet(()=>drawMe(P)),orders:openOrders,addrs:()=>openAddrs(),pay:()=>openPayMethods(),pts:()=>openPoints(),pro:()=>openPro(b),lang:()=>langSheet(()=>drawMe(P)),notif:()=>openNotif(),theme:()=>themeSheet(),partner:()=>openPartner(),owner:()=>ownerGate(),help:()=>openHelp(),about:()=>openAbout(),terms:()=>openTerms(),rate:()=>rateSheet(),out:()=>{S.user=null;save();toast(t('signedOut'));drawMe(P);home()}})[g]()})}
+  ({login:()=>loginSheet(()=>drawMe(P)),profile:()=>loginSheet(()=>drawMe(P)),orders:openOrders,addrs:()=>openAddrs(),pay:()=>openPayMethods(),pts:()=>openPoints(),pro:()=>openPro(b),lang:()=>langSheet(()=>drawMe(P)),notif:()=>openNotif(),theme:()=>themeSheet(),partner:()=>openPartner(),owner:()=>ownerGate(),help:()=>openHelp(),about:()=>openAbout(),terms:()=>openTerms(),rate:()=>rateSheet(),out:()=>{S.user=null;S.cloud=null;COrd=[];save();toast(t('signedOut'));drawMe(P);home()}})[g]()})}
 const row=(go,ico,cls,title,sub,val)=>`<button class="lr" data-go="${go}"><span class="ii ${cls}">${svg(ico)}</span><span class="t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${val?`<span class="v">${val}</span>`:''}${IC.chev}</button>`;
 function drawMe(P){const u=S.user;const a=addr();
  P.querySelector('#mbody').innerHTML=`<div class="me-head"><svg class="sw2" viewBox="0 0 160 120"><path d="M10 90 C40 20 80 20 100 60 C120 100 140 60 150 30"/></svg><div class="row1"><span class="av">${u?esc(u.name.trim()[0]):'O'}</span><div style="flex:1;min-width:0"><h2>${u?esc(u.name):t('guestT')}</h2><small dir="ltr" style="display:block;text-align:start">${u?esc(u.phone):t('guestS')}</small>${proOn()?`<span class="badge">★ Pro</span>`:''}</div>${u?'':`<button class="btn sm" style="background:var(--paper);color:var(--ink)" data-go="login">${t('signIn')}</button>`}</div></div>
@@ -1015,13 +1022,13 @@ function openPartner(){const P=subPage(t('partnerT'),`<div class="stack"><label 
  <label class="fld">${t('contactName')}<input id="pP" autocomplete="name"></label><label class="fld">${t('phone')}<input id="pM" type="tel" dir="ltr" placeholder="07XXXXXXXX"></label><button class="btn lapis" id="pSend">${t('send')}</button><p class="note">${t('partnerLocal')}</p></div>`);
  let ty='restaurant';P.onclick=e=>{const b=e.target.closest('[data-pt]');if(b){ty=b.dataset.pt;P.querySelectorAll('[data-pt]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(e.target.closest('#pSend')){const n=P.querySelector('#pN'),m=P.querySelector('#pM');const ok1=n.value.trim(),ok2=/^07[789]\d{7}$/.test(m.value.replace(/\D/g,''));n.classList.toggle('bad',!ok1);m.classList.toggle('bad',!ok2);if(!ok1||!ok2){toast(!ok1?t('bizName'):t('phoneBad'));return}
-   logA('partner',ok1);S.partners.unshift({st:'new',n:ok1,ty,c:P.querySelector('#pC').value,a:P.querySelector('#pA').value,p:P.querySelector('#pP').value,m:m.value,t:Date.now()});save();toast(t('partnerSent'));closePage(P)}}}
+   logA('partner',ok1);{const pr={st:'new',n:ok1,ty,c:P.querySelector('#pC').value,a:P.querySelector('#pA').value,p:P.querySelector('#pP').value,m:m.value,t:Date.now()};S.partners.unshift(pr);cloudPartner(pr)}save();toast(t('partnerSent'));closePage(P)}}}
 let ownerIn=false,pinTry=0,pinLock=0;
 function ownerGate(){if(ownerIn){openOwner();return}const sh=sheet(t('owner'),`<div class="lang" style="margin-bottom:12px"><button data-lang="ar" aria-pressed="${L()==='ar'}">العربية</button><button data-lang="en" aria-pressed="${L()==='en'}">English</button></div><label class="fld">${t('pin')}<input id="oP" type="password" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:center;letter-spacing:.6em;font-size:22px"></label><p class="note">${t('pinHint')}</p>`,`<button class="btn lapis" id="oGo">${t('continue')}</button>`);
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();renderAll();sh.close();ownerGate()}});
  const go=()=>{if(Date.now()<pinLock){toast(bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds'));return}if(sh.querySelector('#oP').value===S.owner.pin){ownerIn=true;sh.close();openOwner()}else{pinTry++;if(pinTry>=5){pinLock=Date.now()+30000;pinTry=0}sh.querySelector('#oP').classList.add('bad');toast(t('wrongPin'))}};sh.querySelector('#oGo').onclick=go;sh.querySelector('#oP').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>sh.querySelector('#oP').focus(),300)}
 let OTAB=null;
-function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),`<button class="olang" data-olang>${L()==='en'?'ع':'EN'}</button>`)}<div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
+function openOwner(){OTAB=null;if(S.cloud&&S.cloud.role==='owner')cloudLoadOrders();const P=page(`<div class="wrap">${ph(t('ownerT'),`<button class="olang" data-olang>${L()==='en'?'ع':'EN'}</button>`)}<div id="obd2" style="margin-top:8px"></div></div>`,null,{own:1});
  const draw=()=>{const B=P.querySelector('#obd2'),y=P.scrollTop;if(!OTAB){B.innerHTML=oMenu();return}const s=OSEC[OTAB];B.innerHTML=`<div class="osec-h"><button class="bk" data-omenu>${L()==='en'?'‹ Menu':'‹ القائمة'}</button><h2>${s[0]} ${bi(s[1][0],s[1][1])}</h2></div>`+s[3]()};draw();P._draw=draw;
  P.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-ot]')){OTAB=b.dataset.ot;draw();return}
@@ -1031,6 +1038,11 @@ function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),
   if(b=e.target.closest('[data-pclear]')){const k=b.dataset.pclear;const n=S.partners.filter(p=>k==='all'||(p.st||'new')===k).length;if(!n)return;confirmSheet(bi('حذف طلبات الشراكة','Remove partner requests'),bi('سيتم حذف '+n+' طلب.','This will remove '+n+' request(s).'),bi('حذف','Remove'),()=>{S.partners=S.partners.filter(p=>!(k==='all'||(p.st||'new')===k));logA('partner','removed '+n+' ('+k+')');save();toast(bi('تم الحذف','Removed'));draw()});return}
   if(b=e.target.closest('[data-acdel]')){const ac=S.accounts.find(x=>x.id===b.dataset.acdel);confirmSheet(bi('حذف حساب زبون','Remove customer account'),esc(ac.name)+' · '+esc(ac.phone),bi('حذف','Remove'),()=>{S.accounts=S.accounts.filter(x=>x.id!==ac.id);if(S.user&&S.user.id===ac.id)S.user=null;logA('admin','account removed '+ac.name);save();head();toast(bi('تم الحذف','Removed'));draw()});return}
   if(b=e.target.closest('[data-acpw]')){const ac=S.accounts.find(x=>x.id===b.dataset.acpw);const tmp=String(Math.floor(100000+Math.random()*900000));confirmSheet(bi('إعادة تعيين كلمة المرور','Reset password'),bi('سيتم إنشاء كلمة مرور مؤقتة لـ ','A temporary password will be created for ')+esc(ac.name),bi('إعادة تعيين','Reset'),async()=>{ac.salt=rndSalt();ac.hash=await hashPw(tmp,ac.salt);ac.phash='';logA('admin','password reset '+ac.name);save();const s2=sheet(bi('كلمة المرور المؤقتة','Temporary password'),`<p style="margin:0 0 10px">${esc(ac.name)}</p><div class="card" style="text-align:center"><b class="num" dir="ltr" style="font-size:28px;letter-spacing:.2em">${tmp}</b></div><p class="note">${bi('أعطها للزبون ليغيّرها بعد الدخول.','Give it to the customer — shown once.')}</p>`)},false);return}
+  if(e.target.closest('[data-cl-test]')){const s=P.querySelector('#cstat');s.textContent='…';cf('/rest/v1/app_config?select=key&limit=1',{auth:false}).then(r=>{s.textContent=r.ok?bi('متصل ✓','Connected ✓'):r.net?bi('لا يوجد اتصال','Unreachable'):bi('خطأ '+r.status,'Error '+r.status);s.style.color=r.ok?'var(--ok)':'var(--bad)'});return}
+  if(e.target.closest('[data-cl-in]')){loginSheet(()=>draw());return}
+  if(e.target.closest('[data-cl-orders]')){toast(bi('جارٍ التحديث…','Refreshing…'));cloudLoadOrders().then(r=>{toast(r.ok?bi('تم: '+COrd.length+' طلب','Loaded '+COrd.length+' orders'):bi('تعذّر التحديث','Could not refresh'));draw()});return}
+  if(e.target.closest('[data-cl-up]')){toast(bi('جارٍ الرفع…','Uploading…'));cloudUpload((n,t0)=>{}).then(r=>{toast(r.ok?bi('تم رفع '+r.n+' مكان','Uploaded '+r.n+' places'):bi('فشل الرفع بعد '+r.n,'Upload failed after '+r.n));logA('admin','cloud upload '+r.n)});return}
+  if(e.target.closest('[data-cl-down]')){confirmSheet(bi('استرجاع من السحابة','Restore from cloud'),bi('سيستبدل قائمة الأماكن على هذا الجهاز بنسخة السحابة.','This replaces the places on this device with the cloud copy.'),bi('استرجاع','Restore'),()=>{cloudDownload().then(r=>{if(!r.ok||!r.rows.length){toast(bi('لا توجد بيانات','No cloud data'));return}R=r.rows;saveDB();home();toast(bi('تم استرجاع '+R.length,'Restored '+R.length));draw()})},false);return}
   if(e.target.closest('[data-clgo]')){clRun(P,draw);return}
   if(b=e.target.closest('[data-clrm]')){clRemovePlaces(draw);return}
   if(b=e.target.closest('[data-of]')){OF=b.dataset.of;draw();return}
@@ -1040,8 +1052,8 @@ function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),
   if(e.target.closest('[data-demo]')){S.demo=!S.demo;save();draw();return}
   if(e.target.closest('[data-hidelo]')){S.hideLo=!S.hideLo;logA('admin','listing-only '+(S.hideLo?'hidden':'shown'));save();home();draw();return}
   if(e.target.closest('[data-sexp]')){exportStats();return}
-  if(b=e.target.closest('[data-odone]')){const o=S.orders.find(x=>x.id===b.dataset.odone);const n=Date.now();o.t1=Math.min(o.t1,n-2);o.t2=Math.min(o.t2,n-1);o.t3=n;logA('admin','delivered '+o.id);tick();draw();return}
-  if(b=e.target.closest('[data-ocan]')){const o=S.orders.find(x=>x.id===b.dataset.ocan);o.status='cancelled';if(o.red)S.pts+=o.red*100;logA('cancel',o.id+' (admin)');save();badge();head();draw();return}
+  if(b=e.target.closest('[data-odone]')){const o=ordersAll().find(x=>x.id===b.dataset.odone);const n=Date.now();o.t1=Math.min(o.t1,n-2);o.t2=Math.min(o.t2,n-1);o.t3=n;if(!S.orders.includes(o)){o.status='done'}cloudStatus(o.id,'done');logA('admin','delivered '+o.id);tick();draw();return}
+  if(b=e.target.closest('[data-ocan]')){const o=ordersAll().find(x=>x.id===b.dataset.ocan);o.status='cancelled';cloudStatus(o.id,'cancelled');if(o.red)S.pts+=o.red*100;logA('cancel',o.id+' (admin)');save();badge();head();draw();return}
   if(e.target.closest('[data-radd]')){newRestSheet(k=>{draw();openRMgr(k)});return}
   if(e.target.closest('[data-rimp]')){importSheet(draw);return}
   if(e.target.closest('[data-rexp]')){exportCSV();return}
@@ -1061,6 +1073,40 @@ function openOwner(){OTAB=null;const P=page(`<div class="wrap">${ph(t('ownerT'),
   if(e.target.id==='oqs'){OQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#oqs');q.focus();q.setSelectionRange(c,c);return}
   if(e.target.id==='rq'){RQ=e.target.value;const c=e.target.selectionStart;draw();const q=P.querySelector('#rq');q.focus();q.setSelectionRange(c,c)}})}
 let OF='all',RQ='';
+/* ================= cloud (Supabase) ================= */
+const CLOUD={url:'https://pvslxbiaqpxcxwkusjry.supabase.co',key:'sb_publishable__kFqf_qOaIneaeZzbx_9oQ_Wj4YrWy0'};
+let COrd=[];
+async function cf(path,{method='GET',body,headers={},auth=true,retry=true}={}){try{const h={apikey:CLOUD.key,'Content-Type':'application/json',...headers};h.Authorization='Bearer '+((auth&&S.cloud&&S.cloud.token)||CLOUD.key);
+ let r=await fetch(CLOUD.url+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)});
+ if(r.status===401&&auth&&retry&&S.cloud&&S.cloud.refresh&&await cloudRefresh()){h.Authorization='Bearer '+S.cloud.token;r=await fetch(CLOUD.url+path,{method,headers:h,body:body==null?undefined:JSON.stringify(body)})}
+ let d=null;try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d}}catch(e){return {ok:false,status:0,data:null,net:true}}}
+async function cloudRefresh(){const r=await cf('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:S.cloud.refresh},auth:false});if(!r.ok||!r.data.access_token){S.cloud=null;save();return false}S.cloud.token=r.data.access_token;S.cloud.refresh=r.data.refresh_token;save();return true}
+const cloudSecret=(kind,s)=>(kind==='pat'?'k:':'p:')+s;
+async function cloudSignin(phone,secret){const r=await cf('/auth/v1/token?grant_type=password',{method:'POST',body:{email:phone+'@users.orvan.app',password:secret},auth:false});if(!r.ok||!r.data.access_token)return r;
+ S.cloud={token:r.data.access_token,refresh:r.data.refresh_token,uid:r.data.user.id,phone};const p=await cf('/rest/v1/profiles?select=name,role&id=eq.'+S.cloud.uid);if(p.ok&&p.data&&p.data[0]){S.cloud.role=p.data[0].role;S.cloud.name=p.data[0].name}save();return r}
+const cloudSignup=(name,phone,email,secret)=>cf('/functions/v1/orvan-auth',{method:'POST',body:{action:'signup',name,phone,email,secret},auth:false});
+const cloudOrderRow=o=>({id:o.id,user_id:S.cloud.uid,restaurant_k:o.r,status:o.status,total:o.total,created_at:new Date(o.at).toISOString(),data:o});
+async function cloudPushOrder(o){if(!S.cloud)return;await cf('/rest/v1/orders?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:cloudOrderRow(o)})}
+async function cloudStatus(id,st){if(!S.cloud)return;await cf('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:{status:st}})}
+async function cloudPartner(p){await cf('/rest/v1/partner_requests',{method:'POST',headers:{Prefer:'return=minimal'},auth:false,body:{data:p}})}
+async function cloudLoadOrders(){if(!S.cloud||S.cloud.role!=='owner')return {ok:false};const r=await cf('/rest/v1/orders?select=data,status&order=created_at.desc&limit=1000');if(r.ok&&Array.isArray(r.data))COrd=r.data.map(x=>Object.assign({},x.data,{status:x.status}));return r}
+const ordersAll=()=>{const m=new Map();COrd.forEach(o=>m.set(o.id,o));S.orders.forEach(o=>m.set(o.id,o));return [...m.values()].sort((x,y)=>y.at-x.at)};
+async function cloudUpload(prog){const rows=R.map(r=>({k:r.k,city:r.city,area:r.area||null,listing_only:!r.items.length,active:!(S.hidden&&S.hidden[r.k]),data:r,updated_at:new Date().toISOString()}));let n=0;
+ for(let i=0;i<rows.length;i+=50){const r=await cf('/rest/v1/restaurants?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows.slice(i,i+50)});if(!r.ok)return {ok:false,n,status:r.status,net:r.net};n+=Math.min(50,rows.length-i);prog&&prog(n,rows.length)}return {ok:true,n}}
+async function cloudDownload(){const out=[];for(let off=0;;off+=200){const r=await cf('/rest/v1/restaurants?select=data&order=k&limit=200&offset='+off);if(!r.ok)return {ok:false};out.push(...r.data.map(x=>x.data));if(r.data.length<200)break}return {ok:true,rows:out}}
+function oCloud(){const c=S.cloud,own=c&&c.role==='owner';const ref=CLOUD.url.replace('https://','').split('.')[0];
+ return `<div class="card"><div class="line"><span>${bi('المشروع','Project')}</span><b dir="ltr" class="num">${ref}</b></div>
+  <div class="line"><span>${bi('الحالة','Status')}</span><b id="cstat">${bi('اضغط اختبار','Tap test')}</b></div>
+  <div class="line"><span>${bi('الحساب','Account')}</span><b>${c?esc(c.name||c.phone)+' · '+(own?bi('مالك','Owner'):bi('زبون','Customer')):bi('غير مسجّل في السحابة','Not signed in to cloud')}</b></div>
+  <div class="line"><span>${bi('طلبات من السحابة','Cloud orders')}</span><b class="num">${COrd.length}</b></div>
+  <button class="btn sm ghost" style="width:100%;margin-top:8px" data-cl-test>${bi('اختبار الاتصال','Test connection')}</button></div>
+ ${own?`<div class="card"><h5>${bi('أدوات المالك','Owner tools')}</h5>
+  <button class="btn sm lapis" style="width:100%" data-cl-orders>${bi('تحديث طلبات كل الزبائن','Refresh all customers’ orders')}</button>
+  <button class="btn sm ghost" style="width:100%;margin-top:8px" data-cl-up>${bi('رفع كل الأماكن إلى السحابة','Upload all places to cloud')} (${R.length})</button>
+  <button class="btn sm line" style="width:100%;margin-top:8px" data-cl-down>${bi('استرجاع الأماكن من السحابة','Restore places from cloud')}</button></div>`
+ :`<p class="note">${bi('سجّل الدخول بحساب المالك لرؤية طلبات كل الزبائن ورفع الأماكن. يُعيَّن حساب المالك من قاعدة البيانات.','Sign in with the owner account to see every customer’s orders and upload places. The owner role is granted in the database.')}</p>${c?'':`<button class="btn sm lapis" style="width:100%" data-cl-in>${bi('تسجيل الدخول','Sign in')}</button>`}`}
+ <p class="note" style="margin-top:10px">${bi('عند تسجيل زبون يُنشأ حسابه في السحابة وتُرسل طلباته وطلبات الشراكة تلقائياً. يعمل التطبيق بدون إنترنت أيضاً.','When a customer signs up, their account is created in the cloud and their orders and partner requests sync automatically. The app also works offline.')}</p>`}
+
 function confirmSheet(title,msg,okLabel,cb,danger=true){const sh=sheet(title,`<p style="margin:0 0 6px;line-height:1.8">${msg}</p>`,`<div class="grid2"><button class="btn ghost" id="cfN">${bi('إلغاء','Cancel')}</button><button class="btn ${danger?'dng':'lapis'}" id="cfY">${okLabel}</button></div>`);sh.querySelector('#cfN').onclick=()=>sh.close();sh.querySelector('#cfY').onclick=()=>{sh.close();cb()}}
 let CK={cx:true,days:90},CLF={city:'',grp:'',st:'',q:''};
 const clPlaces=()=>{const q=norm(CLF.q||'');return R.filter(r=>(!CLF.city||r.city===CLF.city)&&(!CLF.grp||groupOf(r)===CLF.grp)&&(CLF.st===''||(CLF.st==='lo'&&!r.items.length)||(CLF.st==='menu'&&r.items.length>0)||(CLF.st==='paused'&&S.hidden&&S.hidden[r.k]))&&(!q||norm(r.en+' '+r.ar).includes(q)))};
@@ -1109,11 +1155,12 @@ const OSEC={
  pj:['🗂️',['المشروع','Project'],['نظرة شاملة وتحكم','Overview & controls'],()=>oProject()],
  se:['⚙️',['الإعدادات','Settings'],['الرسوم، الرمز، الصور','Fees, PIN, photos'],()=>oSettings()],
  cl:['🧹',['التنظيف','Clean-up'],['احذف ما لا تريده','Delete what you don’t want'],()=>oClean()],
+ cd:['☁️',['السحابة','Cloud'],['Supabase والمزامنة','Supabase & sync'],()=>oCloud()],
  lg:['📜',['السجل','Activity log'],['آخر الأحداث','Recent activity'],()=>oLog()]};
 function oMenu(){const live=S.orders.filter(o=>o.status==='live').length,nw=S.partners.filter(p=>!p.st||p.st==='new').length;const bd={or:live,pa:nw};
  const tl=k=>{const s=OSEC[k];return `<button class="otile" data-ot="${k}"><span class="ic">${s[0]}</span><b>${bi(s[1][0],s[1][1])}</b><small>${bi(s[2][0],s[2][1])}</small>${bd[k]?`<span class="nb">${bd[k]}</span>`:''}</button>`};
  const grp=(h,ks)=>`<h6>${h}</h6><div class="ogrid">${ks.map(tl).join('')}</div>`;
- return `<div class="omenu">${grp(bi('العمل','Business'),['ov','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','se','cl','lg'])}</div>`}
+ return `<div class="omenu">${grp(bi('العمل','Business'),['ov','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','cd','se','cl','lg'])}</div>`}
 
 const TL={oStats:['الإحصائيات','Statistics'],oProject:['المشروع','Project']};
 let OD='all',OQ='',SP='w',SM='n';
@@ -1125,7 +1172,7 @@ function demoOrders(){if(_demo)return _demo;let s=11;const rnd=()=>{s=(s*16807)%
    const h=rnd()<.5?11+rnd()*4:18+rnd()*4;const at=startDay(dt.getTime())+h*36e5;if(at>now)continue;const del=sub>=C().proMin?0:+(1+rnd()*2).toFixed(2),svc=+svcStd(sub).toFixed(2);
    out.push({id:'D'+out.length,r:r.k,at,status:rnd()<.05?'cancelled':'done',sub:+sub.toFixed(2),del,svc,total:+(sub+del+svc).toFixed(2),branch:{city:r.city,area:r.area},pay:rnd()<.6?'cash':'card',items,demo:1})}}
  return _demo=out}
-function statsData(){const all=S.orders.concat(S.demo?demoOrders():[]),now=Date.now(),day=864e5;let bk,from,pf;
+function statsData(){const all=ordersAll().concat(S.demo?demoOrders():[]),now=Date.now(),day=864e5;let bk,from,pf;
  if(SP==='w'||SP==='m'){const n=SP==='w'?7:30,t0=startDay(now)-(n-1)*day;bk=[...Array(n)].map((_,i)=>({s:t0+i*day,e:t0+(i+1)*day,l:new Date(t0+i*day)}));from=t0;pf=t0-n*day}
  else{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);bk=[...Array(12)].map((_,i)=>{const s=new Date(d.getFullYear(),d.getMonth()-(11-i),1).getTime(),e=new Date(d.getFullYear(),d.getMonth()-(10-i),1).getTime();return {s,e,l:new Date(s)}});from=bk[0].s;pf=new Date(d.getFullYear()-1,d.getMonth()-11,1).getTime()}
  const to=bk[bk.length-1].e,inR=(o,x,y)=>o.at>=x&&o.at<y,cur=all.filter(o=>inR(o,from,to)),prev=all.filter(o=>inR(o,pf,from));
@@ -1180,10 +1227,10 @@ function oProject(){const act=R.filter(r=>!(S.hidden&&S.hidden[r.k])),menu=R.fil
  <p class="note">${bi('مصدر القوائم: Talabat وCareem (عرض فقط للأماكن بلا قائمة). الأسعار تُحدَّث من لوحة المطاعم.','Listings sourced from Talabat and Careem (listing-only where no menu yet). Update menus and prices from the Restaurants tab.')}</p>`}
 
 const tile=(v,l,c='')=>`<div class="tile" ${c}><b class="num">${v}</b><small>${l}</small></div>`;
-const done=()=>S.orders.filter(o=>o.status!=='cancelled');
+const done=()=>ordersAll().filter(o=>o.status!=='cancelled');
 function money(){const d=done(),c=C();const svc=d.reduce((a,o)=>a+o.svc,0),del=d.reduce((a,o)=>a+o.del,0),red=d.reduce((a,o)=>a+(o.red||0),0),proDel=d.reduce((a,o)=>a+Math.max(0,(o.proSave||0)-svcStd(o.sub)),0);
  const months=proOn()?Math.max(1,Math.ceil((Date.now()-S.pro.since)/(30*864e5))):0;const sub=proOn()?(S.pro.plan==='y'?c.proY:c.proM*months):0;return {svc,del,red,proDel,sub,net:svc+sub-red-proDel,gmv:d.reduce((a,o)=>a+o.sub,0)}}
-function oOverview(){const d=done(),all=S.orders,today=new Date().toDateString();const m=money();
+function oOverview(){const d=done(),all=ordersAll(),today=new Date().toDateString();const m=money();
  const days=[...Array(7)].map((_,i)=>{const dt=new Date(Date.now()-(6-i)*864e5);return [dt,all.filter(o=>new Date(o.at).toDateString()===dt.toDateString()).length]});const mx=Math.max(1,...days.map(x=>x[1]));
  const byR={},byC={};d.forEach(o=>{byR[o.r]=(byR[o.r]||0)+o.sub;const c=o.branch.city;byC[c]=(byC[c]||0)+1});
  return `<div class="tiles" style="margin-top:0">${tile(all.filter(o=>new Date(o.at).toDateString()===today).length,t('kToday'))}${tile(all.length,t('kAll'))}${tile(all.filter(o=>o.status==='live').length,t('kLive'),'style="background:var(--lapis-soft)"')}</div>
@@ -1194,8 +1241,8 @@ function oOverview(){const d=done(),all=S.orders,today=new Date().toDateString()
  <div class="card"><h5>${t('topCity')}</h5>${Object.keys(byC).length?Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="line"><span>${cityName(k)}</span><b class="num">${v}</b></div>`).join(''):`<p class="note">${t('noData')}</p>`}</div>
  <div class="tiles">${tile(R.length,t('restaurants'))}${tile(R.reduce((a,r)=>a+r.items.length,0),t('dishes'))}${tile(S.partners.filter(p=>p.st==='new'||!p.st).length,t('stPartners'))}</div>`}
 let ORF='';
-function oOrders(){const dayLim={today:startDay(Date.now()),'7':Date.now()-7*864e5,'30':Date.now()-30*864e5}[OD]||0;const qq=norm(OQ);const L2=S.orders.filter(o=>o.at>=dayLim&&(!qq||norm(o.id+' '+(o.cust?o.cust.n+' '+o.cust.p:'')).includes(qq))&&(!ORF||o.r===ORF)&&(OF==='all'||(OF==='live'?o.status==='live':OF==='done'?o.status==='done':o.status==='cancelled')));const ks=[...new Set(S.orders.map(o=>o.r))];
- return `<input id="oqs" value="${esc(OQ)}" placeholder="${bi('بحث: رقم الطلب، اسم أو هاتف الزبون','Search: order no., customer name or phone')}" style="width:100%;border:0;border-radius:14px;background:var(--mist);padding:12px 14px;font:inherit;margin-bottom:10px"><div class="seg" style="margin-bottom:10px">${[['all',bi('الكل','All time')],['today',bi('اليوم','Today')],['7',bi('٧ أيام','7 days')],['30',bi('٣٠ يوم','30 days')]].map(([k,l])=>`<button data-od="${k}" aria-pressed="${OD===k}">${l}</button>`).join('')}</div><label class="fld" style="margin-bottom:10px"><select id="orf"><option value="">${t('fRest')}</option>${ks.map(k=>`<option value="${k}" ${k===ORF?'selected':''}>${esc(rName(rest(k)||{ar:k,en:k}))}</option>`).join('')}</select></label><div class="seg">${[['all','all'],['live','live'],['done','done'],['cancelled','cancelled']].map(([k,l])=>`<button data-of="${k}" aria-pressed="${OF===k}">${t(l)} <span class="num muted">${S.orders.filter(o=>k==='all'||o.status===k).length}</span></button>`).join('')}</div>
+function oOrders(){const dayLim={today:startDay(Date.now()),'7':Date.now()-7*864e5,'30':Date.now()-30*864e5}[OD]||0;const qq=norm(OQ);const L2=ordersAll().filter(o=>o.at>=dayLim&&(!qq||norm(o.id+' '+(o.cust?o.cust.n+' '+o.cust.p:'')).includes(qq))&&(!ORF||o.r===ORF)&&(OF==='all'||(OF==='live'?o.status==='live':OF==='done'?o.status==='done':o.status==='cancelled')));const ks=[...new Set(ordersAll().map(o=>o.r))];
+ return `<input id="oqs" value="${esc(OQ)}" placeholder="${bi('بحث: رقم الطلب، اسم أو هاتف الزبون','Search: order no., customer name or phone')}" style="width:100%;border:0;border-radius:14px;background:var(--mist);padding:12px 14px;font:inherit;margin-bottom:10px"><div class="seg" style="margin-bottom:10px">${[['all',bi('الكل','All time')],['today',bi('اليوم','Today')],['7',bi('٧ أيام','7 days')],['30',bi('٣٠ يوم','30 days')]].map(([k,l])=>`<button data-od="${k}" aria-pressed="${OD===k}">${l}</button>`).join('')}</div><label class="fld" style="margin-bottom:10px"><select id="orf"><option value="">${t('fRest')}</option>${ks.map(k=>`<option value="${k}" ${k===ORF?'selected':''}>${esc(rName(rest(k)||{ar:k,en:k}))}</option>`).join('')}</select></label><div class="seg">${[['all','all'],['live','live'],['done','done'],['cancelled','cancelled']].map(([k,l])=>`<button data-of="${k}" aria-pressed="${OF===k}">${t(l)} <span class="num muted">${ordersAll().filter(o=>k==='all'||o.status===k).length}</span></button>`).join('')}</div>
  ${L2.length?L2.map(o=>{const r=rest(o.r),s=stageOf(o);return `<div class="card" style="margin-top:12px"><div class="line"><b>${esc(rName(r))}</b><span class="num note">${o.id}</span></div>
   ${o.cust?`<div class="line" style="font-size:13.5px"><span>👤 ${esc(o.cust.n)}</span><span dir="ltr" class="num">${esc(o.cust.p||'')}</span></div>`:''}<div class="note">${new Date(o.at).toLocaleString(L()==='en'?'en-GB':'ar-JO')} · ${esc(areaName(o.branch.area))} → ${esc(areaName(o.addr.area))} · ${t(o.pay)}</div>
   ${o.items.map(c=>`<div class="line" style="font-size:13.5px"><span>${c.q} × ${esc(iName(r.items[c.i]))}</span><span class="num">${jd(r.items[c.i].p*c.q)}</span></div>`).join('')}

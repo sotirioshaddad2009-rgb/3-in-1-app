@@ -1,4 +1,4 @@
--- Orvan schema (prepared, NOT yet applied). Apply only to the project chosen for Orvan.
+-- Orvan schema — applied to the dedicated Supabase project `orvan` (ref pvslxbiaqpxcxwkusjry).
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
@@ -22,7 +22,7 @@ create table if not exists public.restaurants (
 
 create table if not exists public.orders (
   id text primary key,
-  user_id uuid not null references public.profiles(id) on delete set null,
+  user_id uuid references public.profiles(id) on delete set null,
   restaurant_k text references public.restaurants(k) on delete set null,
   status text not null default 'live' check (status in ('live','done','cancelled')),
   total numeric(10,2) not null,
@@ -79,3 +79,12 @@ create policy "owner manages partner requests" on public.partner_requests for al
 
 create policy "anyone reads config" on public.app_config for select using (true);
 create policy "owner manages config" on public.app_config for all using (public.is_owner());
+
+-- later migrations applied
+revoke execute on function public.is_owner() from public;
+grant execute on function public.is_owner() to anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+alter table public.orders drop constraint if exists orders_restaurant_k_fkey;
+create policy "customer cancels own live order" on public.orders for update using (user_id = auth.uid() and status = 'live') with check (user_id = auth.uid() and status = 'cancelled');
+-- Edge Function `orvan-auth` (see orvan-auth.ts): phone signup without email confirmation + owner password reset.
+-- To make someone an owner: update public.profiles set role = 'owner' where phone = '07XXXXXXXX';
