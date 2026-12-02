@@ -95,3 +95,19 @@ create policy "customer cancels own live order" on public.orders for update usin
 -- owner password fallback for viewers that block direct network (Claude artifact viewer): applied migrations
 -- `orvan_owner_setup_key`, `orvan_owner_setup_fix_and_seed`, `orvan_owner_credential_mcp`
 -- (tables owner_setup, owner_cred; functions consume_owner_key, owner_register_mcp, owner_login_mcp, owner_set_pw_mcp — service/admin only).
+
+-- ===== Security hardening (owner sessions, recovery key, tighter inserts) =====
+alter table public.owner_cred add column if not exists lock_level int not null default 0;
+create table if not exists public.owner_session (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null unique,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+alter table public.owner_session enable row level security;
+revoke all on public.owner_session from anon, authenticated;
+-- functions owner_login2_mcp / owner_check_mcp / owner_logout_mcp / owner_set_pw_mcp / owner_reset_mcp:
+--  * login issues a random 32-byte token, only its SHA-256 is stored; progressive lockout (15 min doubling, max 24 h)
+--  * check: 20 min idle / 8 h absolute expiry; set_pw and reset (one-time recovery key) revoke every session
+--  * execute is revoked from anon/authenticated (only the project owner's connector can call them)
+-- orders insert: status must be 'live', total 0..1000, data < 20 kB. partner_requests insert: status 'new', data < 6 kB.
