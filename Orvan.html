@@ -505,6 +505,45 @@ html[dir=rtl] .pill.pts{padding:3px 4px 3px 12px}
 .coinw.t-gold{filter:drop-shadow(.6px .8px 0 #8a6012) drop-shadow(0 1.5px 2px rgba(90,60,10,.4))}
 .coinw.big.t-silver{filter:drop-shadow(1px 1px 0 #dfe2e8) drop-shadow(2px 2px 0 #c0c5ce) drop-shadow(3px 3px 0 #a3a9b5) drop-shadow(4px 4px 0 #858d9a) drop-shadow(0 10px 10px rgba(50,60,80,.35))}
 .coinw.big.t-gold{filter:drop-shadow(1px 1px 0 #f2d27a) drop-shadow(2px 2px 0 #d9ae4a) drop-shadow(3px 3px 0 #b88a26) drop-shadow(4px 4px 0 #946b14) drop-shadow(0 10px 10px rgba(100,70,10,.35))}
+
+/* ---- vault: tiers + missions ---- */
+.page[data-vault]{background:var(--vbg,#1b1210);transition:background .5s}
+.vault{--fg:#f4efe9;color:var(--fg);min-height:100%;padding:0 0 30px;overflow-x:clip}
+.vault .phead,.vtop{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0}
+.vtop span{font:600 13px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.vault .back{background:rgba(255,255,255,.1);color:#fff;border:0}
+.vname{font:800 clamp(52px,17.5vw,84px)/.9 var(--f);letter-spacing:-.04em;white-space:nowrap;background:linear-gradient(172deg,var(--m1) 10%,var(--m2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 22px;margin-top:26px}
+html[dir=rtl] .vname{letter-spacing:0;line-height:1.05}
+.vsub{padding:8px 24px 0;font:500 15px/1.3 var(--f);opacity:.7}
+.vstage{position:relative;height:292px;margin-top:6px}
+.vcoin{position:absolute;inset-inline-end:-46px;top:14px;width:250px;height:250px}
+.vcoin .coinw.big{animation:none;transform:perspective(520px) rotateY(-16deg) rotateX(7deg);width:250px;height:250px}.vcoin .coinw.big .coin{width:100%;height:100%}
+.vrail{position:absolute;inset-inline-start:22px;top:22px;display:flex;flex-direction:column;align-items:center;gap:16px;z-index:2}
+.vrail::before{content:"";position:absolute;top:10px;bottom:10px;width:1px;background:linear-gradient(var(--m1),transparent);opacity:.45}
+.vrail button{position:relative;border:0;background:var(--vbg,#1b1210);padding:4px;border-radius:50%;display:grid;place-items:center;transition:transform .3s}
+.vrail button.on{box-shadow:0 0 0 1.5px var(--m1)}.vrail button:not(.on){opacity:.75}
+.vdata{padding:0 22px}.vdh{display:flex;justify-content:space-between;gap:10px;font:600 13px/1.3 var(--f);opacity:.8;margin-bottom:12px}.vdh span{opacity:.6;font-weight:500}
+.vd{margin-bottom:16px}.vd small{display:block;font:500 12px/1 var(--f);letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-bottom:4px}
+.vn{display:flex;align-items:baseline;gap:8px}.vn b{font:800 46px/1 var(--f);letter-spacing:-.03em;color:var(--m1)}.vn span{font:500 15px/1 var(--f);opacity:.6}
+.vb{display:block;height:3px;background:rgba(255,255,255,.14);margin-top:8px;border-radius:2px}.vb u{display:block;height:100%;background:linear-gradient(90deg,var(--m2),var(--m1));border-radius:2px;transition:width .8s var(--ease)}
+.vled{margin:8px 22px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}.vled h5{margin:0 0 10px;font:600 13px/1 var(--f);opacity:.65;text-transform:uppercase;letter-spacing:.08em}
+.vl{display:flex;align-items:baseline;gap:8px;padding:7px 0;font-size:15px}.vl i{flex:1;border-bottom:1.5px dotted rgba(255,255,255,.25);transform:translateY(-3px)}.vl b{color:var(--m1);font-weight:700}
+.vled p{margin:8px 0 0;font-size:12.5px;opacity:.5}
+.vlk{display:flex;flex-direction:column;margin:18px 22px 0}.vlk button{display:flex;justify-content:space-between;align-items:center;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;color:var(--fg);padding:16px 0;font:600 17px/1 var(--f)}.vlk em{font-style:normal;color:var(--m1)}
+.mw{animation:mw 3.6s linear infinite}@keyframes mw{to{transform:translateX(-32px)}}
+@media (prefers-reduced-motion:reduce){.mw{animation:none}}
+.mhead{padding:24px 22px 0;display:flex;align-items:baseline;gap:10px}.mhead b{font:800 72px/.9 var(--f);letter-spacing:-.04em;background:linear-gradient(172deg,var(--m1),var(--m2));-webkit-background-clip:text;background-clip:text;color:transparent}.mhead span{font:500 14px/1.3 var(--f);opacity:.65}
+.mtabs2{display:flex;gap:20px;padding:18px 22px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.12)}.mtabs2::-webkit-scrollbar{display:none}
+.mtabs2 button{flex:none;border:0;background:none;color:var(--fg);opacity:.5;font:600 15px/1 var(--f);padding:0 0 12px;border-bottom:2px solid transparent;margin-bottom:-1px}.mtabs2 button.on{opacity:1;border-color:var(--m1)}.mtabs2 sup{margin-inline-start:4px;font-size:11px;color:var(--m1)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px 12px;padding:24px 20px 0}
+.mtoken{text-align:center}.mt0{position:relative;width:112px;height:112px;margin:0 auto 10px}.die{width:100%;height:100%}
+.me{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.ml{position:absolute;inset:0;display:grid;place-items:center}.ml .lockic{position:static;width:30px;height:30px;transform:none}
+.mtoken.lk .me{opacity:.25;filter:grayscale(1)}.mtoken.ex .me{opacity:.3;filter:grayscale(1)}.mtoken.ex .mr{text-decoration:line-through}
+.mtoken b{display:block;font:700 16px/1.25 var(--f);color:var(--m1)}.mtoken small{display:block;font:400 12.5px/1.45 var(--f);opacity:.6;margin:4px 6px 8px}.mr{font:600 12.5px/1 var(--f);color:var(--fg);opacity:.85}
+.vempty{grid-column:1/-1;text-align:center;opacity:.55;margin:40px 0}
+.vcoin .lockic{width:20%;height:20%;top:78%;left:50%}.vcoin .coinw.lk .coin{opacity:.6}
+.vl b{direction:ltr;unicode-bidi:isolate}
 </style>
 
 <div class="intro" id="intro" aria-hidden="true">
@@ -730,14 +769,16 @@ const TIERS=[{k:'bronze',ar:'برونزي',en:'Bronze',jd:0,ms:0,mult:1,bonus:0,
 const TSUF={bronze:'',silver:'S',gold:'G'};
 const tierOf=k=>TIERS.find(x=>x.k===k)||TIERS[0];
 const tierName=x=>bi(x.ar,x.en);
-function coinSVG(sz,tier,ring){const T=tierOf(tier||(S.tier&&S.tier.k)),u=TSUF[T.k],en=L()==='en';
+function coinSVG(sz,tier,ring,fill){const T=tierOf(tier||(S.tier&&S.tier.k)),u=TSUF[T.k],en=L()==='en';
  const rim=T.k==='gold'?'#7a5410':T.k==='silver'?'#5c636d':'#6b3a28';
+ const mol=(()=>{if(!fill||!(fill.f>0))return '';const f=Math.min(1,fill.f),nu=TSUF[fill.t]||'';if(f>=.995)return `<circle cx="32" cy="32" r="31.7" fill="url(#cnD${nu})"/>`;const y=Math.max(2,64-64*f);let w='M-32 '+y.toFixed(2);for(let i=0;i<9;i++)w+=(i?'t16 0':'q8 -2.4 16 0');w+='V70H-32Z';
+  return `<g clip-path="url(#cnClip)"><g class="mw"><path d="${w}" fill="url(#cnD${nu})"/><path d="${w.replace('V70H-32Z','')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".55"/></g></g>`})();
  const rt=ring?`<defs><path id="cnRT${u}" d="M6.9 32A25.1 25.1 0 0 1 57.1 32"/><path id="cnRB${u}" d="M5.6 32A26.4 26.4 0 0 0 58.4 32"/></defs><g filter="url(#cnK${u})"><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4.3:4.8}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRT${u}" startOffset="50%">${en?T.en.toUpperCase()+' TIER':'فئة '+T.ar}</textPath></text><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?3.8:4.4}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRB${u}" startOffset="50%">${en?'ORVAN · JORDAN':'أورفان · الأردن'}</textPath></text></g>`:'';
- return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/><circle cx="32" cy="32" r="31.2" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="1" stroke-dasharray=".55 .5"/><circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity=".5"/>
+ return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/><circle cx="32" cy="32" r="31.2" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="1" stroke-dasharray=".55 .5"/><circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity=".5"/>${mol}
  <g filter="url(#cnK${u})"><circle cx="32" cy="32" r="${ring?29.6:28.2}" fill="none" stroke="#fff" stroke-width="1.5"/></g>${rt}
  <g filter="url(#cnK${u})"><g transform="translate(${ring?'9.6 22.4':'6.2 19.9'}) scale(${ring?.0905:.104})" fill="none" stroke="#fff" stroke-width="${ring?27:25}" stroke-linecap="round" stroke-linejoin="round">${COIN_LOGO}</g></g></svg>`}
 const LOCKSVG='<svg class="lockic" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#c2202f" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="#d6293a"/><circle cx="12" cy="15" r="1.7" fill="#7a0f19"/><path d="M12 15.5v2.6" stroke="#7a0f19" stroke-width="1.6" stroke-linecap="round"/></svg>';
-const coinHTML=(sz,big,tier,locked,ring)=>`<span class="coinw${big?' big':''}${locked?' lk':''} t-${(tier||(S.tier&&S.tier.k)||'bronze')}" style="--cs:${sz}px">${coinSVG(sz,tier,ring)}${locked?LOCKSVG:''}</span>`;
+const coinHTML=(sz,big,tier,locked,ring,fill)=>`<span class="coinw${big?' big':''}${locked?' lk':''} t-${(tier||(S.tier&&S.tier.k)||'bronze')}" style="--cs:${sz}px">${coinSVG(sz,tier,ring,fill)}${locked?LOCKSVG:''}</span>`;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="cnR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbd2ae"/><stop offset=".25" stop-color="#cf7a45"/><stop offset=".5" stop-color="#7d3a1b"/><stop offset=".75" stop-color="#d98a58"/><stop offset="1" stop-color="#f6b88c"/></linearGradient>
 <linearGradient id="cnR2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd2a0"/><stop offset=".4" stop-color="#a95a22"/><stop offset="1" stop-color="#5e2a0b"/></linearGradient>
@@ -755,7 +796,7 @@ document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="
 <radialGradient id="cnDG" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e6b84b"/><stop offset="1" stop-color="#ab781d"/></radialGradient>
 <filter id="cnKS" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#f6f8fb" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#4a5260" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
 <filter id="cnKG" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#ffe9a3" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#5a3c08" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
-</defs></svg>`);
+<clipPath id="cnClip"><circle cx="32" cy="32" r="31.4"/></clipPath></defs></svg>`);
 function head(){const a=addr();$('#addrTx').textContent=a?`${labelName(a.label)} · ${areaName(a.area)}`:t('chooseAddr');try{runMissions()}catch(e){}$('#ptsBtn').innerHTML=coinHTML(26)+`<span>${S.pts}</span>`;const p=$('#proBtn');p.classList.toggle('off',!proOn());p.textContent=proOn()?'Pro ✓':'Pro'}
 const labelName=l=>({home:t('home'),work:t('work'),other:t('other')}[l]||l);
 function vibe(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
@@ -1207,33 +1248,40 @@ function runMissions(){if(!S.missions)S.missions={};if(!S.tierBonus)S.tierBonus=
  if(up)toast(bi('ترقية! أصبحت عضواً '+up.ar,'Level up! You are now '+up.en));
  if(ch){save()}return ch}
 function nextProgress(){const ci=tierIdx(),N=TIERS[ci+1];if(!N)return 1;const {spent,ms}=tierStats();return (Math.min(1,spent/N.jd)+Math.min(1,ms/N.ms))/2}
-function gaugeSVG(frac,col){const cx=150,cy=150,r=118,a0=135,sw=270,n=40,k=Math.PI/180;const pt=(a,d)=>[cx+d*Math.cos(a*k),cy+d*Math.sin(a*k)];
- const arc=(f,d)=>{const e=a0+sw*f,A=pt(a0,d),B=pt(e,d);return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${d} ${d} 0 ${sw*f>180?1:0} 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`};
- let tk='';for(let i=0;i<=n;i++){const a=a0+sw*i/n,A=pt(a,92),B=pt(a,104);tk+=`<path d="M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${B[0].toFixed(1)} ${B[1].toFixed(1)}" stroke="${i/n<=frac&&frac>0?col:'#d6d6dc'}" stroke-width="3" stroke-linecap="round"/>`}
- return `<svg viewBox="0 0 300 300" class="gauge" aria-hidden="true"><path d="${arc(1,r)}" fill="none" stroke="#f2f2f4" stroke-width="30" stroke-linecap="round"/>${frac>0?`<path d="${arc(Math.max(.03,frac),r)}" fill="none" stroke="${col}" stroke-width="30" stroke-linecap="round"/>`:''}${tk}</svg>`}
-const TBEN=[[['عملات Orvan على كل طلب (١×)','Orvan coins on every order (1×)']],[['١٫٢٥× عملات على كل طلب','1.25× coins on every order'],['٢٠ قطعة ترحيب عند الوصول للفضي','20 welcome coins when you reach Silver']],[['١٫٥× عملات على كل طلب','1.5× coins on every order'],['٥٠ قطعة ترحيب عند الوصول للذهبي','50 welcome coins when you reach Gold'],['مهمة حصرية: عشرة طلبات','Exclusive mission: ten orders']]];
-function tslide(x,i,cur){const st=i<cur?'ach':i===cur?'cur':i===cur+1?'next':'lock';const {spent,ms}=tierStats();const frac=i<cur?1:i===cur?(TIERS[cur+1]?nextProgress():1):i===cur+1?nextProgress():0;
- const tag=st==='cur'?`<span class="ttag cur">*${bi('حالياً','Current')}</span>`:st==='next'?`<span class="ttag">*${bi('المستوى التالي','Next tier')}</span>`:'';
- const sub=i===0?bi('مستواك الأول. كل طلب يقرّبك من الفضي.','Your starting tier. Every order moves you toward Silver.'):st==='ach'||st==='cur'?bi('تم فتح هذا المستوى. استمتع بمزاياه.','Unlocked. Enjoy its benefits.'):bi('أنفق '+jd(x.jd)+' وأنجز '+x.ms+' مهام خلال ٩٠ يوماً للوصول إلى '+x.ar,'Spend '+jd(x.jd)+' and complete '+x.ms+' missions within 90 days to reach '+x.en);
- const pr=(st==='next')?`<div class="tprog"><span class="num">${jd(Math.min(spent,x.jd))} / ${jd(x.jd)}</span><span class="num">${Math.min(ms,x.ms)} / ${x.ms} ${bi('مهام','missions')}</span></div>`:'';
- return `<div class="tslide" data-i="${i}"><div class="tg">${gaugeSVG(frac,x.col)}<div class="tc">${coinHTML(158,1,x.k,st==='next'||st==='lock',1)}</div></div>${tag}<h2 class="tname">${bi('عضو '+x.ar,x.en+' member')}</h2><p class="tsub">${sub}</p>${pr}</div>`}
-function benefitsHTML(i){const x=TIERS[i];return `<div class="bhead">${coinHTML(30,0,x.k)}<b>${bi('مزايا','Benefits')} ${tierName(x)}</b></div><p class="note" style="background:var(--mist);border-radius:12px;padding:10px 12px;margin:10px 0">${bi('للترقية بين المستويات تحتاج للإنفاق وإنجاز المهام ضمن ٩٠ يوماً.','To move up a tier you need both spending and missions within 90 days.')}</p><ul class="bl">${TBEN[i].map(b=>`<li>${bi(b[0],b[1])}</li>`).join('')}</ul><p class="note" style="margin:8px 0 0">${bi('مزايا إضافية قريباً.','More benefits are coming soon.')}</p>`}
-function openTiers(){runMissions();const cur=tierIdx();
- const P=subPage(bi('مستويات الولاء','Loyalty tiers'),`<div class="tslides" id="tsl">${TIERS.map((x,i)=>tslide(x,i,cur)).join('')}</div><div class="tdots" id="tdt">${TIERS.map((_,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>
- <div class="tq"><button data-tq="rw"><span>${svg(IC.star)}</span>${bi('عملاتي','My coins')}</button><button data-tq="ms"><span>${svg(IC.check||IC.star)}</span>${bi('المهام','Missions')}</button><button data-tq="how"><span>${svg(IC.help||IC.star)}</span>${bi('كيف أكسب','How to earn')}</button></div><div class="card" id="tben">${benefitsHTML(cur)}</div>`,{tiers:1});
- const sl=P.querySelector('#tsl');let shown=cur;const setDots=i=>{shown=i;P.querySelectorAll('#tdt i').forEach((d,j)=>d.classList.toggle('on',j===i));P.querySelector('#tben').innerHTML=benefitsHTML(i)};
- requestAnimationFrame(()=>{sl.scrollLeft=(L()==='en'?1:-1)*cur*sl.clientWidth});
- sl.addEventListener('scroll',()=>{const w=sl.clientWidth||1,i=Math.round(Math.abs(sl.scrollLeft)/w);if(i!==shown&&i>=0&&i<TIERS.length)setDots(i)},{passive:true});
- P.addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(!b)return;const v=b.dataset.tq;if(v==='rw')openPoints();else if(v==='ms')openMissions();else howEarn()})}
+const VCOL={bronze:{bg:'#1b1210',m1:'#f4b799',m2:'#b4693c'},silver:{bg:'#11161c',m1:'#f3f6fa',m2:'#97a0ad'},gold:{bg:'#181409',m1:'#ffe596',m2:'#c08718'}};
+const TBEN=[[['العملات على كل طلب','Coins per order','×1']],[['العملات على كل طلب','Coins per order','×1.25'],['قطع ترحيب عند الوصول','Welcome coins on arrival','+20']],[['العملات على كل طلب','Coins per order','×1.5'],['قطع ترحيب عند الوصول','Welcome coins on arrival','+50'],['مهمة حصرية','Exclusive mission','✓']]];
+function openTiers(){runMissions();const cur=tierIdx();let sel=cur;
+ const P=page(`<div class="vault" id="vlt"></div>`,null,{tiers:1,vault:1});
+ const draw=()=>{const x=TIERS[sel],K=VCOL[x.k],en=L()==='en',st=sel<cur?'ach':sel===cur?'cur':'lock';const tg=sel<=cur?TIERS[cur+1]:x;const {spent,ms}=tierStats();
+  P.style.setProperty('--vbg',K.bg);P.style.setProperty('--m1',K.m1);P.style.setProperty('--m2',K.m2);
+  const frac=st==='cur'&&TIERS[cur+1]?nextProgress():st==='ach'||(st==='cur'&&!TIERS[cur+1])?1:0;
+  const fill=st==='cur'&&TIERS[cur+1]&&frac>0?{t:TIERS[cur+1].k,f:frac}:null;
+  const row=(lb,v,goal,unit)=>`<div class="vd"><small>${lb}</small><div class="vn"><b class="num">${unit==='jd'?Math.min(v,goal).toFixed(unit==='jd'&&goal%1===0?0:2):Math.min(v,goal)}</b><span class="num">/ ${unit==='jd'?goal+' '+bi('د.أ','JD'):goal}</span></div><i class="vb"><u style="width:${Math.round(100*Math.min(1,v/goal))}%"></u></i></div>`;
+  const data=tg?`<div class="vdh">${st==='cur'?bi('للوصول إلى ','To reach ')+tierName(tg):st==='lock'?bi('للوصول إلى ','To reach ')+tierName(x):''}<span>${bi('خلال ٩٠ يوماً','within 90 days')}</span></div>${row(bi('الإنفاق','Spent'),spent,tg.jd,'jd')}${row(bi('المهام','Missions'),ms,tg.ms,'n')}`:`<div class="vdh">${bi('أعلى مستوى. أنت في القمة.','Top tier. You are at the summit.')}</div>`;
+  P.querySelector('#vlt').innerHTML=`<div class="vtop">${backBtn()}<span>${bi('مسكوكة Orvan','Orvan mint')}</span></div>
+   <div class="vhero"><div class="vname">${en?x.en.toUpperCase():x.ar}</div><div class="vsub">${st==='cur'?bi('أنت هنا الآن','You are here now'):st==='ach'?bi('مستوى فتحته','A tier you unlocked'):bi('مستوى مقفل','Locked tier')}</div></div>
+   <div class="vstage"><div class="vrail">${TIERS.map((q,i)=>`<button data-vt="${i}" class="${i===sel?'on':''}" aria-label="${tierName(q)}">${coinHTML(i===sel?46:34,0,q.k,i>cur)}</button>`).join('')}</div><div class="vcoin">${coinHTML(250,1,x.k,st==='lock',1,fill)}</div></div>
+   <div class="vdata">${data}</div>
+   <div class="vled"><h5>${bi('مزايا '+x.ar,x.en+' benefits')}</h5>${TBEN[sel].map(b=>`<div class="vl"><span>${bi(b[0],b[1])}</span><i></i><b>${b[2]}</b></div>`).join('')}<p>${bi('مزايا إضافية قريباً.','More benefits are coming soon.')}</p></div>
+   <div class="vlk"><button data-tq="rw">${bi('عملاتي','My coins')}<em>${en?'→':'←'}</em></button><button data-tq="ms">${bi('المهام','Missions')}<em>${en?'→':'←'}</em></button><button data-tq="how">${bi('كيف أكسب','How to earn')}<em>${en?'→':'←'}</em></button></div>`;
+  P.querySelector('.back')?.addEventListener('click',()=>closePage(P))};
+ draw();
+ P.addEventListener('click',e=>{const t0=e.target.closest('[data-vt]');if(t0){sel=+t0.dataset.vt;draw();return}const b=e.target.closest('[data-tq]');if(!b)return;const v=b.dataset.tq;if(v==='rw')openPoints();else if(v==='ms')openMissions();else howEarn()})}
 function howEarn(){const sh=sheet(bi('كيف أكسب وأترقى','How to earn and level up'),`<div class="stack"><p class="note" style="margin:0">${bi('<b>العملات:</b> كل ٣٣ د.أ = ٣٥ قطعة، وتزيد مع مستواك ومع Pro.','<b>Coins:</b> every JOD 33 = 35 coins, more with your tier and Pro.')}</p><p class="note" style="margin:0">${bi('<b>المستويات:</b> الفضي: '+jd(50)+' + ٣ مهام. الذهبي: '+jd(150)+' + ٨ مهام، خلال ٩٠ يوماً.','<b>Tiers:</b> Silver: '+jd(50)+' + 3 missions. Gold: '+jd(150)+' + 8 missions, within 90 days.')}</p><p class="note" style="margin:0">${bi('<b>المهام:</b> كل مهمة تعطيك قطعاً وتُحتسب للترقية.','<b>Missions:</b> each one gives you coins and counts toward your next tier.')}</p></div>`,'')}
-const MCOL=['#e0703a','#c42b35','#2f8f8f','#3f5fb0','#d9731c','#2f8a49'];
-function openMissions(){runMissions();let tab='av';
- const P=subPage(bi('المهام','Missions'),`<div class="mtabs" id="mtb"></div><div id="mls"></div>`,{ms:1});
+function dieSVG(goal,p,done,locked){const n=Math.min(goal,12),cx=56,cy=56,r=47,gap=goal===1?0:7,seg=360/n,k=Math.PI/180;let o='';
+ for(let i=0;i<n;i++){const a0=-90+i*seg+gap/2,a1=-90+(i+1)*seg-gap/2;const on=done||(i<Math.round(p*n/goal));const A=[cx+r*Math.cos(a0*k),cy+r*Math.sin(a0*k)],B=[cx+r*Math.cos(a1*k),cy+r*Math.sin(a1*k)];
+  const d=goal===1?`M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}`:`M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`;
+  o+=`<path d="${d}" fill="none" stroke="${on?'url(#vmg)':'rgba(255,255,255,.16)'}" stroke-width="7" stroke-linecap="${goal===1?'butt':'round'}"${locked&&!on?' stroke-dasharray="1 9"':''}/>`}
+ return `<svg viewBox="0 0 112 112" class="die"><defs><linearGradient id="vmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m2)"/></linearGradient></defs>${o}</svg>`}
+function openMissions(){runMissions();let tab='av';const k0=VCOL[(S.tier&&S.tier.k)||'bronze'];
+ const P=page(`<div class="vault" id="vlt"><div class="vtop">${backBtn()}<span>${bi('المهام','Missions')}</span></div><div class="mhead"><b class="num" id="mcnt"></b><span>${bi('مهمة منجزة خلال ٩٠ يوماً','missions struck in 90 days')}</span></div><div class="mtabs2" id="mtb"></div><div class="mgrid" id="mls"></div></div>`,null,{ms:1,vault:1});
+ P.style.setProperty('--vbg',k0.bg);P.style.setProperty('--m1',k0.m1);P.style.setProperty('--m2',k0.m2);
  const draw=()=>{const L2=MISSIONS.map(m=>({m,st:mState(m)}));const av=L2.filter(x=>!x.st.done&&!x.st.locked),lk=L2.filter(x=>x.st.locked),cp=L2.filter(x=>x.st.done);const ex=(S.mexp||[]).map(e=>({m:MISSIONS.find(m=>m.id===e.id),e})).filter(x=>x.m);
-  P.querySelector('#mtb').innerHTML=[['av',bi('متاحة','Available'),av.length],['lk',bi('مقفلة','Locked'),lk.length],['cp',bi('مكتملة','Completed'),cp.length],['ex',bi('منتهية','Expired'),ex.length]].map(([k,l,n])=>`<button data-mt="${k}" class="${tab===k?'on':''}">${l}${n?` <small class="num">${n}</small>`:''}</button>`).join('');
-  const card=(m,i,st,extra)=>`<div class="mcard" style="--c:${MCOL[i%MCOL.length]}"><span class="mi">${m.e}</span><div class="mt"><b>${bi(m.ar,m.en)}</b><small>${bi(m.dAr,m.dEn)}</small></div><div class="mbar"><i style="width:${Math.round(100*st.p/m.goal)}%"></i></div><div class="mft"><span>${extra||bi('التقدّم','Progress')}</span><span class="num">${st.p}/${m.goal} · +${m.coins} ${t('pts')}</span></div></div>`;
-  const list=tab==='av'?av.map((x,i)=>card(x.m,i,x.st)):tab==='lk'?lk.map((x,i)=>card(x.m,i,x.st,bi('يُفتح عند المستوى ','Unlocks at ')+tierName(tierOf(x.m.tier)))):tab==='cp'?cp.map((x,i)=>card(x.m,i,{p:x.m.goal},bi('✓ مكتملة','✓ Completed'))):ex.map((x,i)=>card(x.m,i,{p:0},bi('انتهت في ','Expired in ')+x.e.month));
-  P.querySelector('#mls').innerHTML=list.join('')||`<p class="note" style="text-align:center;margin:30px 0">${bi('لا توجد مهام هنا حالياً','No missions here right now')}</p>`};
+  P.querySelector('#mcnt').textContent=tierStats().ms;
+  P.querySelector('#mtb').innerHTML=[['av',bi('متاحة','Available'),av.length],['lk',bi('مقفلة','Locked'),lk.length],['cp',bi('مكتملة','Done'),cp.length],['ex',bi('منتهية','Expired'),ex.length]].map(([k,l,n])=>`<button data-mt="${k}" class="${tab===k?'on':''}">${l}<sup class="num">${n}</sup></button>`).join('');
+  const tok=(m,st,mode,extra)=>`<div class="mtoken ${mode}"><div class="mt0">${dieSVG(m.goal,st.p,mode==='cp',mode==='lk')}<span class="me">${m.e}</span>${mode==='lk'?`<span class="ml">${LOCKSVG}</span>`:''}</div><b>${bi(m.ar,m.en)}</b><small>${bi(m.dAr,m.dEn)}</small><div class="mr num">${extra||st.p+' / '+m.goal+' · +'+m.coins}</div></div>`;
+  const list=tab==='av'?av.map(x=>tok(x.m,x.st,'av')):tab==='lk'?lk.map(x=>tok(x.m,x.st,'lk',bi('يُفتح عند ','Unlocks at ')+tierName(tierOf(x.m.tier)))):tab==='cp'?cp.map(x=>tok(x.m,{p:x.m.goal},'cp','+'+x.m.coins+' '+t('pts'))):ex.map(x=>tok(x.m,{p:0},'ex',bi('انتهت ','Expired ')+x.e.month));
+  P.querySelector('#mls').innerHTML=list.join('')||`<p class="vempty">${bi('لا مهام هنا الآن','Nothing here right now')}</p>`};
  draw();P.addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){tab=b.dataset.mt;draw()}})}
 function openPoints(){const P=subPage(t('rewards'),`<div class="card" style="background:linear-gradient(135deg,#fff3e6,#fbdcbb);box-shadow:none"><div class="line"><b style="font-size:17px">${t('myPts')}</b><span style="display:flex;align-items:center;gap:12px">${coinHTML(104,1)}<b class="num" style="color:#8a4416;font-size:32px">${S.pts}</b></span></div><div class="note" style="color:var(--ink-2)">= ${jd(S.pts*COIN)}</div></div>
  <div class="card"><p class="note" style="margin:0;color:var(--ink-2);font-size:14px">${t('ptsHow')}</p></div><div class="card"><h5>${t('history')}</h5>${S.ptsLog.length?S.ptsLog.slice(0,30).map(l=>`<div class="line" style="font-size:14px"><span>${l.w==='late'?'Pro ⏱':l.w==='gift'?'Pro 🎁':l.w==='mission'?bi('مهمة 🎯','Mission 🎯'):l.w==='tier'?bi('ترقية مستوى ⬆️','Tier up ⬆️'):esc(rName(rest(l.w)||{ar:l.w,en:l.w}))}</span><span class="note num">${new Date(l.t).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</span><b class="num" style="color:var(--saffron)">+${l.n}</b></div>`).join(''):`<p class="note">${t('noHistory')}</p>`}</div>`)}
