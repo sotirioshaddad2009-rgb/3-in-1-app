@@ -594,6 +594,8 @@ html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
 .vpills{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:8px}.vpills i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--mist);color:var(--ink-3)}
 .vch{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:12px 0 4px}.vch button{border:0;border-radius:16px;padding:12px 10px;background:var(--mist);display:grid;gap:4px;text-align:center;font:600 13px/1.25 var(--f);color:var(--ink);min-height:56px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,background .2s}.vch button span{font-weight:700;color:var(--lapis)}.vch button[aria-pressed=true]{background:var(--lapis-soft);box-shadow:inset 0 0 0 2px var(--lapis)}
 .vch.c4{grid-template-columns:1fr 1fr}
+.page[data-tl]{background:linear-gradient(180deg,var(--tn,#f8e6db) 0,var(--tn,#f8e6db) 150px,var(--paper) 600px)}
+.page[data-tl] .phead{background:var(--tn,#f8e6db);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 </style>
 
 <div class="intro" id="intro" aria-hidden="true">
@@ -766,6 +768,13 @@ try{const o=JSON.parse(sessionStorage.getItem('orvan_os')||'null');if(o&&o.token
 if(!S.wipe2){S.wipe2=1;S.rdb=(S.rdb||[]).filter(r=>r.added);S.archive=[];S.known=[];S.hidden={};S.cart=null;save()}
 if(S.rdb&&S.rdb.length){const have=new Set(S.rdb.map(r=>r.k)),gone=new Set((S.archive||[]).map(r=>r.k)),known=new Set(S.known||[]);R=S.rdb.concat(BUILT.filter(r=>!have.has(r.k)&&!gone.has(r.k)&&!known.has(r.k)))}
 function saveDB(){S.rdb=R;S.known=BUILT.map(r=>r.k);save()}
+(function mergeBuiltInto(){const b=R.find(r=>r.k==='mcd'&&!r.added);if(!b)return;const mine=R.find(r=>r.k!=='mcd'&&/mcdonald|ماكدونالد|ماكدونالز/i.test((r.en||'')+' '+(r.ar||'')));if(!mine)return;
+ const key=it=>((it.en||'')+'|'+(it.vl&&it.vl.en||'')).toLowerCase(),have=new Set((mine.items||[]).map(key));mine.items=mine.items||[];
+ b.items.forEach(it=>{const own=it.vl&&it.vl.en==='Sandwich'?mine.items.find(x=>!x.vl&&!x.g&&(x.en||'').toLowerCase()===(it.en||'').toLowerCase()):null;
+  if(own){own.g=it.g;own.vl=JSON.parse(JSON.stringify(it.vl));own.se=own.se||it.se;have.add(key(it));return}
+  if(!have.has(key(it))){mine.items.push(JSON.parse(JSON.stringify(it)));have.add(key(it))}});
+ if(!mine.tags||!mine.tags.length)mine.tags=b.tags.slice();
+ R=R.filter(x=>x!==b);saveDB()})();
 const addr=()=>S.addrs.find(a=>a.def)||S.addrs[0]||null;
 function theme(){const r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme)}
 function applyLang(){const en=L()==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';$$('[data-t]').forEach(e=>e.innerHTML=t(e.dataset.t))}
