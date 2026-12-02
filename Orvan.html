@@ -551,8 +551,8 @@ html[dir=rtl] .vname{letter-spacing:0;line-height:1.05}
 .tlh{padding:14px 22px 0}.tlh small{display:block;font:600 12.5px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--ti,#6f3517);opacity:.75}
 .tln{margin-top:8px;font:800 clamp(52px,17.5vw,84px)/.95 var(--f);letter-spacing:-.04em;white-space:nowrap;background:linear-gradient(172deg,var(--ti) 5%,var(--tc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
-.tls{position:relative;height:290px;margin-top:4px}
-.tcoin{position:absolute;inset-inline-end:-44px;top:10px;width:244px;height:244px}
+.tls{position:relative;height:min(290px,calc(56vw + 54px));margin-top:4px}
+.tcoin{position:absolute;inset-inline-end:max(22px,calc(50vw - 195px + 22px));top:12px;width:min(236px,56vw);height:min(236px,56vw);display:grid;place-items:center}
 .trail{position:absolute;inset-inline-start:20px;top:18px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px}
 .trail::before{content:"";position:absolute;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--tc),transparent);opacity:.35;z-index:-1}
 .trail button{border:0;background:var(--paper);padding:4px;border-radius:50%;display:grid;place-items:center;min-width:44px;min-height:44px;box-shadow:0 2px 8px rgba(30,20,10,.12)}
@@ -1334,8 +1334,8 @@ function openTiers(){runMissions();const cur=tierIdx();let sel=cur;
   const frac=st==='cur'&&TIERS[cur+1]?nextProgress():st==='ach'||(st==='cur'&&!TIERS[cur+1])?1:0;const fill=st==='cur'&&TIERS[cur+1]&&frac>0?{t:TIERS[cur+1].k,f:frac}:null;
   const stat=(lb,v,goal,unit)=>{const g=Math.max(goal,0),vv=Math.min(v,g||v);return `<div class="tst"><small>${lb}</small><div class="tsn"><b class="num">${unit==='jd'?(Math.round(vv*100)/100):vv}</b><span class="num">/ ${unit==='jd'?g+' '+bi('د.أ','JD'):g}</span></div>${swoosh(g?Math.min(1,v/g):1,unit==='jd'?5:Math.max(1,g))}</div>`};
   const data=tg?`<div class="tdh"><b>${bi('للوصول إلى '+tg.ar,'To reach '+tg.en)}</b><span>${bi('خلال ٩٠ يوماً','within 90 days')}</span></div><div class="tsts">${stat(bi('الإنفاق','Spent'),spent,tg.jd,'jd')}${stat(bi('المهام','Missions'),ms,tg.ms,'n')}</div>`:`<div class="tdh"><b>${bi('أعلى مستوى. أنت في القمة.','Top tier. You are at the summit.')}</b></div>`;
-  P.querySelector('#tlb').innerHTML=`<div class="tlh"><small>${st==='cur'?bi('مستواك الآن','Your tier now'):st==='ach'?bi('مستوى فتحته','A tier you unlocked'):bi('مستوى مقفل','Locked tier')}</small><div class="tln">${en?esc(x.en).toUpperCase():esc(x.ar)}</div></div>
-   <div class="tls"><div class="trail">${TIERS.map((q,i)=>`<button data-vt="${i}" class="${i===sel?'on':''}" aria-label="${esc(tierName(q))}">${coinHTML(i===sel?44:34,0,q.k,i>cur)}</button>`).join('')}</div><div class="tcoin">${coin3D(244,x,{locked:st==='lock',fill})}</div></div>
+  P.querySelector('#tlb').innerHTML=`<div class="tlh"><small>${st==='cur'?bi('مستواك الآن','Your tier now'):st==='ach'?bi('مستوى فتحته','A tier you unlocked'):bi('مستوى مقفل','Locked tier')}</small><div class="tln" style="font-size:min(84px,calc((100vw - 44px)/${((en?x.en.length*.66:x.ar.length*.5)||4).toFixed(2)}))">${en?esc(x.en).toUpperCase():esc(x.ar)}</div></div>
+   <div class="tls"><div class="trail">${TIERS.map((q,i)=>`<button data-vt="${i}" class="${i===sel?'on':''}" aria-label="${esc(tierName(q))}">${coinHTML(i===sel?44:34,0,q.k,i>cur)}</button>`).join('')}</div><div class="tcoin">${coin3D(Math.min(236,Math.round(innerWidth*.56)),x,{locked:st==='lock',fill})}</div></div>
    ${data}
    <div class="card tled"><h5>${bi('مزايا '+esc(x.ar),esc(x.en)+' benefits')}</h5>${tierBenefits(x).map(b=>`<div class="tl1"><span>${esc(b[0])}</span><i></i><b>${esc(b[1])}</b></div>`).join('')}<p class="note" style="margin:8px 0 0">${bi('المستويات والمزايا يحددها فريق Orvan.','Tiers and benefits are set by the Orvan team.')}</p></div>
    <div class="tlk"><button data-tq="rw">${bi('عملاتي','My coins')}${IC.chev}</button><button data-tq="ms">${bi('المهام','Missions')}${IC.chev}</button><button data-tq="how">${bi('كيف أكسب','How to earn')}${IC.chev}</button></div>`};
