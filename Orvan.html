@@ -583,10 +583,12 @@ html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
 .c3g{position:absolute;inset:0;border-radius:50%;background:radial-gradient(110% 80% at 26% 16%,rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(118deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.4) 47%,rgba(255,255,255,0) 56%),linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%);pointer-events:none}
 .c3rim{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.36) 0 .6deg,rgba(255,255,255,.2) .6deg 1.2deg);-webkit-mask:radial-gradient(circle,transparent 95.8%,#000 96.2%);mask:radial-gradient(circle,transparent 95.8%,#000 96.2%);pointer-events:none}
 .c3sh{position:absolute;left:6%;right:-10%;bottom:-7%;height:13%;background:radial-gradient(ellipse at 50% 50%,rgba(40,24,12,.4),rgba(40,24,12,0) 70%);filter:blur(7px)}
-.c3.lk .c3f{filter:grayscale(.85) brightness(1.08);opacity:.62}.c3.lk .lockic{position:absolute;left:50%;top:76%;width:19%;height:19%;transform:translate(-50%,-50%)}
+.c3.lk .c3f{filter:grayscale(.7) brightness(1.05);opacity:.8}.c3.lk .lockic{position:absolute;left:50%;top:76%;width:19%;height:19%;transform:translate(-50%,-50%)}
 @media (prefers-reduced-motion:reduce){.c3r{animation:none}}
 .coinw.t-platinum{filter:drop-shadow(.6px .8px 0 #4a6483) drop-shadow(0 1.5px 2px rgba(40,60,90,.4))}.coinw.t-ruby{filter:drop-shadow(.6px .8px 0 #7a1424) drop-shadow(0 1.5px 2px rgba(90,10,25,.4))}
 .sw{height:34px;width:auto;max-width:100%}.tl .seg{display:flex;overflow-x:auto;scrollbar-width:none}.tl .seg::-webkit-scrollbar{display:none}.tl .seg button{white-space:nowrap;flex:none;padding-inline:14px}
+.c3{perspective:none}.c3r{transform-style:flat;transform:scale(.9,.985);animation:none}.c3e{transform-style:flat}
+.c3sh{left:10%;right:-4%}
 </style>
 
 <div class="intro" id="intro" aria-hidden="true">
@@ -814,16 +816,21 @@ let TIERS=DEF_TIERS;
 const tierOf=k=>TIERS.find(x=>x.k===k)||TIERS[0];
 const tierName=x=>bi(x.ar,x.en);
 const metalOf=T=>METALS[T&&(T.metal||T.k)]||METALS.bronze;
-function coinSVG(sz,tier,ring,fill,nobase){const T=tierOf(tier||(S.tier&&S.tier.k)),mt=T.metal||T.k,u=metalOf(T).u,en=L()==='en';
- const rim={gold:'#7a5410',silver:'#5c636d',platinum:'#3f5470',ruby:'#6a0f1e'}[mt]||'#6b3a28';
+const MARK={bronze:{a:'#fff0e2',b:'#eaab84',lo:'#4a2008',rim:['#ffe2cc','#8a4a28']},silver:{a:'#ffffff',b:'#cdd3dc',lo:'#2b323c',rim:['#ffffff','#6b7380']},gold:{a:'#fff6cc',b:'#efc050',lo:'#4a3006',rim:['#fff0b0','#8a5f10']},platinum:{a:'#ffffff',b:'#c9d8ea',lo:'#1d3047',rim:['#ffffff','#566f8d']},ruby:{a:'#ffdbe1',b:'#ee8797',lo:'#3d0610',rim:['#ffd0d8','#7a1424']}};
+function coinSVG(sz,tier,ring,fill,nobase){const T=tierOf(tier||(S.tier&&S.tier.k)),mt=T.metal||T.k,u=metalOf(T).u,en=L()==='en',K=MARK[mt]||MARK.bronze,id=n=>n+(u||'B');
  const mol=(()=>{if(!fill||!(fill.f>0))return '';const f=Math.min(1,fill.f),nu=metalOf(tierOf(fill.t)).u;if(f>=.995)return `<circle cx="32" cy="32" r="31.7" fill="url(#cnD${nu})"/>`;const y=Math.max(2,64-64*f);let w='M-32 '+y.toFixed(2);for(let i=0;i<9;i++)w+=(i?'t16 0':'q8 -2.4 16 0');w+='V70H-32Z';
-  return `<g clip-path="url(#cnClip)"><g class="mw"><path d="${w}" fill="url(#cnD${nu})"/><path d="${w.replace('V70H-32Z','')}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".6"/></g></g>`})();
- const rt=ring?`<defs><path id="cnRT${u}" d="M6.9 32A25.1 25.1 0 0 1 57.1 32"/><path id="cnRB${u}" d="M5.6 32A26.4 26.4 0 0 0 58.4 32"/></defs><g filter="url(#cnK${u})"><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4.5:5}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRT${u}" startOffset="50%">${en?T.en.toUpperCase()+' TIER':'فئة '+T.ar}</textPath></text><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4:4.6}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRB${u}" startOffset="50%">${en?'ORVAN · JORDAN':'أورفان · الأردن'}</textPath></text></g>`:'';
- const base=nobase?'':`<circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/><circle cx="32" cy="32" r="31.2" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="1" stroke-dasharray=".55 .5"/>`;
- return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true">${base}<circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity="${nobase?.32:.5}"/>${mol}
- <g filter="url(#cnK${u})"><circle cx="32" cy="32" r="${ring?29.6:28.2}" fill="none" stroke="#fff" stroke-width="1.5"/></g>${rt}
- <g filter="url(#cnK${u})"><g transform="translate(${ring?'9.6 22.4':'6.2 19.9'}) scale(${ring?.0905:.104})" fill="none" stroke="#fff" stroke-width="${ring?27:25}" stroke-linecap="round" stroke-linejoin="round">${COIN_LOGO}</g></g></svg>`}
-
+  return `<g clip-path="url(#cnClip)"><g class="mw"><path d="${w}" fill="url(#cnD${nu})"/><path d="${w.replace('V70H-32Z','')}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".55"/></g></g>`})();
+ const defs=`<defs><linearGradient id="${id('cgm')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.a}"/><stop offset="1" stop-color="${K.b}"/></linearGradient><linearGradient id="${id('cgr')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.rim[0]}"/><stop offset=".5" stop-color="${K.rim[0]}" stop-opacity=".25"/><stop offset="1" stop-color="${K.rim[1]}"/></linearGradient>${ring?`<path id="${id('crt')}" d="M7.4 32A24.6 24.6 0 0 1 56.6 32"/><path id="${id('crb')}" d="M5.4 32A26.6 26.6 0 0 0 58.6 32"/>`:''}</defs>`;
+ /* raised relief, pure vector: light fringe up-left, dark fringe down-right, bright face on top. Crisp at any size. */
+ const emb=(inner,d1,d2)=>`<g transform="translate(${-d1} ${-d1})" opacity=".85">${inner('#ffffff',1)}</g><g transform="translate(${d2} ${d2*1.15})" opacity=".78">${inner(K.lo,1)}</g>${inner(`url(#${id('cgm')})`,0)}`;
+ const logo=(c,edge)=>`<g transform="translate(${ring?'9.6 22.4':'6.2 19.9'}) scale(${ring?.0905:.104})" fill="none" stroke="${c}" stroke-width="${ring?22:21}" stroke-linecap="round" stroke-linejoin="round">${COIN_LOGO}</g>`;
+ const txt=(t0,pid,fs,ls)=>(c)=>`<text font-family="Readex Pro,system-ui,sans-serif" font-weight="800" font-size="${fs}" ${ls?`letter-spacing="${ls}"`:''} text-anchor="middle" fill="${c}"><textPath href="#${pid}" startOffset="50%">${t0}</textPath></text>`;
+ const top=ring?emb(txt(en?T.en.toUpperCase()+' TIER':'فئة '+T.ar,id('crt'),en?4.7:5.6,en?'.7':''),.28,.34):'';
+ const bot=ring?emb(txt(en?'ORVAN · JORDAN':'أورفان · الأردن',id('crb'),en?4.1:5,en?'.7':''),.26,.3):'';
+ const base=nobase?'':`<circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/>`;
+ return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">${defs}${base}<circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity="${nobase?.3:.45}"/>${mol}
+ <circle cx="32" cy="32" r="30.2" fill="none" stroke="url(#${id('cgr')})" stroke-width="1.6" opacity=".9"/><circle cx="32" cy="32" r="${ring?28.6:28}" fill="none" stroke="${K.lo}" stroke-opacity=".5" stroke-width=".7"/><circle cx="32" cy="32" r="${ring?28.1:27.5}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>
+ ${top}${bot}${emb(logo,.34,.42)}</svg>`}
 const LOCKSVG='<svg class="lockic" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#c2202f" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="#d6293a"/><circle cx="12" cy="15" r="1.7" fill="#7a0f19"/><path d="M12 15.5v2.6" stroke="#7a0f19" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const coinHTML=(sz,big,tier,locked,ring,fill)=>`<span class="coinw${big?' big':''}${locked?' lk':''} t-${(tierOf(tier||(S.tier&&S.tier.k)).metal||'bronze')}" style="--cs:${sz}px">${coinSVG(sz,tier,ring,fill)}${locked?LOCKSVG:''}</span>`;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1321,9 +1328,9 @@ const MP={bronze:{f:['#f3bf9f','#dc9468','#b6683d','#8e4b27','#c9825a','#efb592'
  gold:{f:['#fff0b0','#f0c65a','#c8922a','#9c6c12','#dcae45','#ffe590','#b98521'],e:['#7d5610','#e0b24a','#5e3f08','#c99a30','#4b3206','#d6a63c','#6f4c0d']},
  platinum:{f:['#eef4fb','#c3d3e6','#8fa7c2','#6a86a6','#aebfd5','#e2ecf7','#7b94b0'],e:['#4f6683','#b5c6dc','#3e536d','#9db3cd','#34465d','#a6b9d1','#566f8d']},
  ruby:{f:['#f4a3ae','#d85a6e','#b02a42','#861528','#c74258','#f08c9b','#a02037'],e:['#6f1020','#c9485d','#4f0a16','#b23449','#3f0812','#bb3f54','#5f0e1c']}};
-function coin3D(sz,T,o){o=o||{};const mt=T.metal||T.k,P=MP[mt]||MP.bronze,th=Math.max(6,Math.round(sz*.05)),n=Math.max(10,Math.round(th*1.6));
+function coin3D(sz,T,o){o=o||{};const mt=T.metal||T.k,P=MP[mt]||MP.bronze,th=Math.max(7,Math.round(sz*.065)),n=Math.max(10,Math.round(th*1.6));
  const cg=(a,from)=>`conic-gradient(from ${from}deg,${a.map((c,i)=>c+' '+Math.round(i*360/a.length)+'deg').join(',')},${a[0]} 360deg)`;
- let sl='';for(let i=1;i<=n;i++)sl+=`<i style="transform:translateZ(${(-(i*th/n)).toFixed(2)}px);background:${cg(P.e,i*2)}"></i>`;
+ let sl='';for(let i=1;i<=n;i++)sl+=`<i style="transform:translate(${(i*th/n*.5).toFixed(2)}px,${(i*th/n*.2).toFixed(2)}px);background:${cg(P.e,i*2)}"></i>`;
  return `<div class="c3${o.locked?' lk':''}" style="--s:${sz}px"><span class="c3sh"></span><div class="c3r"><div class="c3e">${sl}</div><div class="c3f" style="background:${cg(P.f,205)}">${coinSVG(sz,T.k,true,o.fill,true)}<span class="c3g"></span><span class="c3rim"></span>${o.locked?LOCKSVG:''}</div></div></div>`}
 
 /* --- tiers page --- */
