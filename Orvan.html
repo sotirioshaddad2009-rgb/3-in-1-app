@@ -787,6 +787,19 @@ const rndHex=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...
 const rndSalt=()=>rndHex(12);
 const tmpPw=()=>{const al='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>al[x%al.length]).join('')};
 function loginSheet(after){if(S.user){profileSheet(after);return}authFlow(sheet(t('signIn'),'<div id="lgBody"></div>'),after)}
+
+/* one login for the whole site: the owner's email + password signs in to the app AND opens the owner area */
+async function ownerLoginCore(em,pw){
+ if(Date.now()<ownLock)return 'locked';
+ const r=await cf('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:em,password:pw}});
+ if(r.net){try{const rows=await mcpSql('select public.owner_login2_mcp('+dq(em)+','+dq(pw)+') as r',1);const res0=String((rows[0]&&rows[0].r)||''),res=res0.split(':')[0];
+   if(res==='ok'&&res0.split(':')[1]){ownTry=0;S.ownerSess={token:res0.split(':')[1],refresh:'',uid:'mcp',email:em,role:'owner',mcp:true};OWN_AT=Date.now();S.ownerEmail=em;save();return 'ok'}
+   if(res==='bad'){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}}return res==='locked'?'locked':res==='none'?'none':'bad'}catch(e){return 'net'}}
+ if(!r.ok||!r.data||!r.data.access_token){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}return 'bad'}
+ S.ownerSess={token:r.data.access_token,refresh:r.data.refresh_token,uid:r.data.user.id,email:r.data.user.email,role:''};
+ const p=await cf('/rest/v1/profiles?select=role&id=eq.'+S.ownerSess.uid,{own:true});
+ if(p.ok&&p.data&&p.data[0]&&p.data[0].role==='owner'){S.ownerSess.role='owner';OWN_AT=Date.now();S.ownerEmail=em;ownTry=0;save();return 'ok'}
+ S.ownerSess=null;return 'notowner'}
 function authFlow(sh,after){
  let mode=(S.accounts&&S.accounts.length)?'in':'up',busy=false;const tries={},lockU={},keep={};
  const draw=()=>{['lgN','lgP','lgE','lgId'].forEach(i=>{const x=sh.querySelector('#'+i);if(x)keep[i]=x.value});{const k=sh.querySelector('#lgKeep');if(k)keep.keep=k.checked}
@@ -803,7 +816,11 @@ function authFlow(sh,after){
  const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email};{const k=sh.querySelector('#lgKeep');S.keep=!k||k.checked;try{sessionStorage.setItem('orvan_s','1')}catch(e){}}save();sh.close();head();home();after&&after()};
  const attempt=async(idv,pw)=>{if(busy)return;const dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));const key=ac?ac.id:'x'+idv;
   if(Date.now()<(lockU[key]||0)){toast(bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds'));return}
-  busy=true;let ok=false,cac=ac;const ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret('pw',pw);
+  if(!ac&&idv.includes('@')&&(!S.ownerEmail||idv.toLowerCase()===S.ownerEmail)){busy=true;const or=await ownerLoginCore(idv.toLowerCase(),pw);busy=false;
+   if(or==='ok'){tries[key]=0;finish({id:'owner',name:bi('المالك','Owner'),phone:'',email:idv.toLowerCase()});return}
+   if(or==='locked'){toast(bi('محاولات كثيرة، حاول لاحقاً','Too many tries — try again later'));return}
+   if(or==='net'&&S.ownerEmail){toast(bi('لا يوجد اتصال بالخادم','Cannot reach the server'));return}}
+ busy=true;let ok=false,cac=ac;const ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret('pw',pw);
   if(ph){const cr=await cloudSignin(ph,sec);if(cr.ok){ok=true;if(!cac){const salt=rndSalt();cac={id:S.cloud.uid,name:S.cloud.name||'Customer',phone:ph,email:'',salt,hash:await hashPw(pw,salt),phash:'',created:Date.now()};(S.accounts=S.accounts||[]).push(cac)}else cac.id=S.cloud.uid}}
   if(!ok&&ac&&ac.hash){ok=await verifyPw(pw,ac);if(ok&&ph&&!S.cloud){const cs=await cloudSignup(ac.name,ph,ac.email||'',sec);if(cs.ok)await cloudSignin(ph,sec)}}
   busy=false;
@@ -1094,9 +1111,9 @@ function openMe(){$$('.page[data-m]').forEach(p=>p.remove());const P=page(`<div 
   ({login:()=>loginSheet(()=>drawMe(P)),profile:()=>loginSheet(()=>drawMe(P)),orders:openOrders,addrs:()=>openAddrs(),pay:()=>openPayMethods(),pts:()=>openPoints(),pro:()=>openPro(b),lang:()=>langSheet(()=>drawMe(P)),notif:()=>openNotif(),theme:()=>themeSheet(),partner:()=>openPartner(),owner:()=>ownerGate(),help:()=>openHelp(),about:()=>openAbout(),terms:()=>openTerms(),rate:()=>rateSheet(),out:()=>{signOutAll();toast(t('signedOut'));drawMe(P);head();home();cartBar();badge()},chpw:()=>changePwSheet()})[g]()})}
 const row=(go,ico,cls,title,sub,val)=>`<button class="lr" data-go="${go}"><span class="ii ${cls}">${svg(ico)}</span><span class="t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${val?`<span class="v">${val}</span>`:''}${IC.chev}</button>`;
 function drawMe(P){const u=S.user;const a=addr();
- P.querySelector('#mbody').innerHTML=`<div class="me-head"><svg class="sw2" viewBox="0 0 160 120"><path d="M10 90 C40 20 80 20 100 60 C120 100 140 60 150 30"/></svg><div class="row1"><span class="av">${u?esc(u.name.trim()[0]):'O'}</span><div style="flex:1;min-width:0"><h2>${u?esc(u.name):t('guestT')}</h2><small dir="ltr" style="display:block;text-align:start">${u?esc(u.phone):t('guestS')}</small>${proOn()?`<span class="badge">★ Pro</span>`:''}</div>${u?'':`<button class="btn sm" style="background:var(--paper);color:var(--ink)" data-go="login">${t('signIn')}</button>`}</div></div>
+ P.querySelector('#mbody').innerHTML=`<div class="me-head"><svg class="sw2" viewBox="0 0 160 120"><path d="M10 90 C40 20 80 20 100 60 C120 100 140 60 150 30"/></svg><div class="row1"><span class="av">${u?esc(u.name.trim()[0]):'O'}</span><div style="flex:1;min-width:0"><h2>${u?esc(u.name):t('guestT')}</h2><small dir="ltr" style="display:block;text-align:start">${u?esc((u.phone||u.email||'')):t('guestS')}</small>${proOn()?`<span class="badge">★ Pro</span>`:''}</div>${u?'':`<button class="btn sm" style="background:var(--paper);color:var(--ink)" data-go="login">${t('signIn')}</button>`}</div></div>
  <div class="tiles"><button class="tile" data-go="orders"><b class="num">${S.orders.length}</b><small>${t('myOrders')}</small></button><button class="tile" data-go="addrs"><b class="num">${S.addrs.length}</b><small>${t('myAddrs')}</small></button><button class="tile" data-go="pts" style="background:var(--saffron-soft)"><b class="num" style="color:var(--saffron)">★ ${S.pts}</b><small>${t('myPts')}</small></button></div>
- <div class="grp"><small>${t('gAccount')}</small><div class="list">${u?row('profile',IC.user,'',t('profile'),esc(u.name)+' · '+esc(u.phone))+row('chpw',IC.user,'',bi('تغيير كلمة المرور','Change password'),''):''}${row('addrs',IC.pin,'',t('myAddrs'),a?esc(labelName(a.label)+' · '+areaName(a.area)):t('chooseAddr'))}${row('pay',IC.card,'',t('payMethods'),t(S.pay))}${row('orders',IC.bag,'',t('myOrders'),'')}</div></div>
+ <div class="grp"><small>${t('gAccount')}</small><div class="list">${u?row('profile',IC.user,'',t('profile'),esc(u.name)+' · '+esc(u.phone||u.email||''))+(u.id!=='owner'?row('chpw',IC.user,'',bi('تغيير كلمة المرور','Change password'),''):''):''}${row('addrs',IC.pin,'',t('myAddrs'),a?esc(labelName(a.label)+' · '+areaName(a.area)):t('chooseAddr'))}${row('pay',IC.card,'',t('payMethods'),t(S.pay))}${row('orders',IC.bag,'',t('myOrders'),'')}</div></div>
  <div class="grp"><small>${t('gOrvan')}</small><div class="list">${row('pro',IC.crown,'l','Orvan Pro',proOn()?t('proSavedTotal')+': '+jd(S.proSaved||0):jd(C().proM)+' '+t('perMonth'),proOn()?'✓':'')}${row('pts',IC.star,'s',t('rewards'),S.pts+' '+t('pts'))}</div></div>
  <div class="grp"><small>${t('gSettings')}</small><div class="list">${row('lang',IC.globe,'',t('language'),'',L()==='en'?'English':'العربية')}${row('notif',IC.bell,'',t('notifs'),'',S.notif.orders?t('allowed'):'—')}${row('theme',IC.moon,'',t('appearance'),'',t(S.theme==='auto'?'auto':S.theme))}</div></div>
  <div class="grp"><small>${t('gBiz')}</small><div class="list">${row('partner',IC.store,'g',t('partner'),t('partnerS'))}${row('owner',IC.key,'',t('owner'),t('ownerS'))}</div></div>
@@ -1106,7 +1123,7 @@ function drawMe(P){const u=S.user;const a=addr();
 function subPage(title,body,attrs){return page(`<div class="wrap">${ph(title)}<div class="sbody">${body}</div></div>`,null,attrs)}
 
 function signOutAll(){const cl=S.cloud;try{if(cl&&cl.token)fetch(CLOUD.url+'/auth/v1/logout',{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+cl.token}}).catch(()=>{})}catch(e){}
- ownerLock(null,true);const K=['lang','theme','rdb','archive','hidden','known','cfg','wipe2','accounts','partners','log','hideLo'],keep={};K.forEach(k=>{if(k in S)keep[k]=S[k]});
+ ownerLock(null,true);const K=['lang','theme','rdb','archive','hidden','known','cfg','wipe2','accounts','partners','log','hideLo','ownerEmail'],keep={};K.forEach(k=>{if(k in S)keep[k]=S[k]});
  S=Object.assign(cloneDEF(),keep);S.keep=true;COrd=[];try{VS=null}catch(e){}try{sessionStorage.removeItem('orvan_s');sessionStorage.removeItem('orvan_os')}catch(e){}try{localStorage.removeItem('orvan_gps')}catch(e){}GPS=null;save()}
 function changePwSheet(){const u=S.user;if(!u)return;const ac=(S.accounts||[]).find(x=>x.id===u.id||x.phone===u.phone);
  const f=(id,l,ac2)=>`<label class="fld">${l}<span class="pwrow"><input id="${id}" type="password" dir="ltr" autocomplete="${ac2}"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
@@ -1167,7 +1184,7 @@ function ownerSheet(after){let mode='in',needKey=false,busy=false,msg='';const k
   <p class="fine" style="text-align:start">${bi('جلسة المالك تُغلق تلقائياً بعد ٢٠ دقيقة من عدم النشاط وعند تسجيل الخروج.','The owner session locks automatically after 20 minutes of inactivity and when you sign out.')}</p></div>`;
   Object.entries(keep).forEach(([i,v])=>{const x=sh.querySelector('#'+i);if(x)x.value=v})};
  draw();
- const done=()=>{S.ownerSess.role='owner';save();sh.close();after?after():openOwner()};
+ const done=()=>{S.ownerSess.role='owner';S.ownerEmail=(S.ownerSess.email||'').toLowerCase();save();sh.close();after?after():openOwner()};
  const claim=async()=>{const key=(sh.querySelector('#oKey')||{}).value||'';const r=await cf('/functions/v1/orvan-owner',{method:'POST',own:true,body:{action:'claim',key}});
   if(r.ok){done();return true}
   msg=r.status===403?bi('مفتاح الإعداد أو البريد غير صحيح','Wrong setup key or email'):r.status===429?bi('محاولات كثيرة، حاول بعد ١٥ دقيقة','Too many tries — try again in 15 minutes'):r.status===409?bi('مفتاح الإعداد استُخدم مسبقاً','The setup key was already used'):r.net?bi('لا يوجد اتصال','No connection'):bi('تعذّر التأكيد','Could not confirm');needKey=true;draw();return false};
