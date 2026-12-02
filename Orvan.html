@@ -794,7 +794,7 @@ async function ownerLoginCore(em,pw){
  const r=await cf('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:em,password:pw}});
  if(r.net){try{const rows=await mcpSql('select public.owner_login2_mcp('+dq(em)+','+dq(pw)+') as r',1);const res0=String((rows[0]&&rows[0].r)||''),res=res0.split(':')[0];
    if(res==='ok'&&res0.split(':')[1]){ownTry=0;S.ownerSess={token:res0.split(':')[1],refresh:'',uid:'mcp',email:em,role:'owner',mcp:true};OWN_AT=Date.now();S.ownerEmail=em;save();return 'ok'}
-   if(res==='bad'){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}}return res==='locked'?'locked':res==='none'?'none':'bad'}catch(e){return 'net'}}
+   if(res==='bad'){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}}return res==='locked'?'locked':res==='none'?'none':'bad'}catch(e){ownerLoginCore.err=e;return 'net'}}
  if(!r.ok||!r.data||!r.data.access_token){ownTry++;if(ownTry>=5){ownLock=Date.now()+30000;ownTry=0}return 'bad'}
  S.ownerSess={token:r.data.access_token,refresh:r.data.refresh_token,uid:r.data.user.id,email:r.data.user.email,role:''};
  const p=await cf('/rest/v1/profiles?select=role&id=eq.'+S.ownerSess.uid,{own:true});
@@ -813,17 +813,17 @@ function authFlow(sh,after){
    <button class="btn lapis" id="lgGo">${mode==='up'?bi('إنشاء الحساب','Create account'):t('signIn')}</button>
    <p class="fine" style="text-align:start">${bi('نسيت كلمة المرور؟ تواصل مع الإدارة لإعادة تعيينها.','Forgot your password? Ask the owner to reset it.')}</p></div>`;
   Object.entries(keep).forEach(([i,v])=>{const x=sh.querySelector('#'+i);if(x&&i!=='keep')x.value=v})};
- const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email,isOwner:!!(ac.isOwner||ac.ownerEmail)};{const k=sh.querySelector('#lgKeep');S.keep=!k||k.checked;try{sessionStorage.setItem('orvan_s','1')}catch(e){}}save();sh.close();head();home();after&&after()};
+ const finish=ac=>{S.user={id:ac.id,name:ac.name,phone:ac.phone,email:ac.email,isOwner:!!(ac.isOwner||ac.ownerEmail||(ac.email&&S.ownerEmail&&ac.email.toLowerCase()===S.ownerEmail))};{const k=sh.querySelector('#lgKeep');S.keep=!k||k.checked;try{sessionStorage.setItem('orvan_s','1')}catch(e){}}save();sh.close();head();home();after&&after()};
  const attempt=async(idv,pw)=>{if(busy)return;const dg=idv.replace(/\D/g,'');const ac=(S.accounts||[]).find(x=>(dg.length>=9&&x.phone===dg)||(idv.includes('@')&&x.email&&x.email.toLowerCase()===idv.toLowerCase()));const key=ac?ac.id:'x'+idv;
   if(Date.now()<(lockU[key]||0)){toast(bi('محاولات كثيرة، انتظر نصف دقيقة','Too many tries — wait 30 seconds'));return}
-  if(!ac&&idv.includes('@')&&(!S.ownerEmail||idv.toLowerCase()===S.ownerEmail)){busy=true;const or=await ownerLoginCore(idv.toLowerCase(),pw);busy=false;
-   if(or==='ok'){tries[key]=0;const em0=idv.toLowerCase();ownerLock(null,true);S.ownerEmail=em0;finish({id:'owner',name:bi('المالك','Owner'),phone:'',email:em0,isOwner:true});return}
-   if(or==='locked'){toast(bi('محاولات كثيرة، حاول لاحقاً','Too many tries — try again later'));return}
-   if(or==='net'&&S.ownerEmail){toast(bi('لا يوجد اتصال بالخادم','Cannot reach the server'));return}}
- busy=true;let ok=false,cac=ac;const ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret('pw',pw);
+  busy=true;let ok=false,cac=ac;const ph=ac?ac.phone:(dg.length>=9?dg:'');const sec=cloudSecret('pw',pw);
   if(ph){const cr=await cloudSignin(ph,sec);if(cr.ok){ok=true;if(!cac){const salt=rndSalt();cac={id:S.cloud.uid,name:S.cloud.name||'Customer',phone:ph,email:'',salt,hash:await hashPw(pw,salt),phash:'',created:Date.now()};(S.accounts=S.accounts||[]).push(cac)}else cac.id=S.cloud.uid}}
   if(!ok&&ac&&ac.hash){ok=await verifyPw(pw,ac);if(ok&&ph&&!S.cloud){const cs=await cloudSignup(ac.name,ph,ac.email||'',sec);if(cs.ok)await cloudSignin(ph,sec)}}
   busy=false;
+  if(!ok&&idv.includes('@')&&(!S.ownerEmail||idv.toLowerCase()===S.ownerEmail)){busy=true;const or=await ownerLoginCore(idv.toLowerCase(),pw);busy=false;
+   if(or==='ok'){tries[key]=0;const em0=idv.toLowerCase();ownerLock(null,true);S.ownerEmail=em0;finish({id:'owner',name:bi('المالك','Owner'),phone:'',email:em0,isOwner:true});return}
+   if(or==='locked'){toast(bi('محاولات كثيرة، حاول لاحقاً','Too many tries — try again later'));return}
+   if(or==='net'&&S.ownerEmail&&idv.toLowerCase()===S.ownerEmail){const e=ownerLoginCore.err;toast(e&&e.code?mcpErr(e):bi('تعذّر التحقق من حساب المالك، تحقق من الاتصال','Could not verify the owner account — check the connection'));return}}
   if(ok){tries[key]=0;finish(cac);return}
   tries[key]=(tries[key]||0)+1;if(tries[key]>=5){lockU[key]=Date.now()+30000;tries[key]=0}
   sh.querySelector('#lgPw').classList.add('bad');toast(bi('بيانات غير صحيحة','Wrong details'))};
