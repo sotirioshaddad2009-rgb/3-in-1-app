@@ -562,7 +562,7 @@ html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
 .tst{background:var(--paper);border-radius:22px;padding:14px 14px 8px;box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
 .tst small{display:block;font:600 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .tsn{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}.tsn b{font:800 36px/1 var(--f);letter-spacing:-.03em;color:var(--ink)}.tsn span{font:500 13px/1 var(--f);color:var(--ink-3)}
-.sw{display:block;width:100%;height:auto;overflow:visible}
+.swsh{display:block;width:100%;height:auto;overflow:visible}
 .tled{margin:14px 16px 0}.tled h5{margin:0 0 8px}.tl1{display:flex;align-items:baseline;gap:8px;padding:8px 0;font-size:15px}.tl1 i{flex:1;border-bottom:1.5px dotted #cfd1dc;transform:translateY(-3px)}.tl1 b{direction:ltr;unicode-bidi:isolate;color:var(--ti)}
 .tlk{margin:12px 16px 0;background:var(--paper);border-radius:22px;box-shadow:var(--sh),inset 0 0 0 1px var(--line);overflow:hidden}.tlk button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:17px 18px;font:600 16px/1 var(--f);min-height:52px;color:var(--ink)}.tlk button:last-child{border-bottom:0}
 .mh{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 22px 0}.mhn b{display:block;font:800 64px/.9 var(--f);letter-spacing:-.04em;color:var(--ti)}.mhn span{display:block;margin-top:6px;font:500 13.5px/1.3 var(--f);color:var(--ink-3);max-width:190px}.mht{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f);padding:8px 14px 8px 10px;border-radius:99px;background:var(--paper);box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
@@ -586,7 +586,7 @@ html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
 .c3.lk .c3f{filter:grayscale(.7) brightness(1.05);opacity:.8}.c3.lk .lockic{position:absolute;left:50%;top:76%;width:19%;height:19%;transform:translate(-50%,-50%)}
 @media (prefers-reduced-motion:reduce){.c3r{animation:none}}
 .coinw.t-platinum{filter:drop-shadow(.6px .8px 0 #4a6483) drop-shadow(0 1.5px 2px rgba(40,60,90,.4))}.coinw.t-ruby{filter:drop-shadow(.6px .8px 0 #7a1424) drop-shadow(0 1.5px 2px rgba(90,10,25,.4))}
-.sw{height:34px;width:auto;max-width:100%}.tl .seg{display:flex;overflow-x:auto;scrollbar-width:none}.tl .seg::-webkit-scrollbar{display:none}.tl .seg button{white-space:nowrap;flex:none;padding-inline:14px}
+.swsh{height:34px;width:auto;max-width:100%}.tl .seg{display:flex;overflow-x:auto;scrollbar-width:none}.tl .seg::-webkit-scrollbar{display:none}.tl .seg button{white-space:nowrap;flex:none;padding-inline:14px}
 .c3{perspective:none}.c3r{transform-style:flat;transform:scale(.9,.985);animation:none}.c3e{transform-style:flat}
 .c3sh{left:10%;right:-4%}
 .page[data-tl] .phead{background:color-mix(in srgb,var(--tn,#f8e6db) 78%,transparent);box-shadow:none}.page[data-tl] .phead h3{color:var(--ti,var(--ink))}
@@ -1338,7 +1338,7 @@ const SW=[[6,26],[70,36],[170,34],[288,14]];
 const bez=t=>{const u=1-t;return [0,1].map(i=>u*u*u*SW[0][i]+3*u*u*t*SW[1][i]+3*u*t*t*SW[2][i]+t*t*t*SW[3][i])};
 function swoosh(frac,steps,col){col=col||'var(--lapis)';frac=Math.max(0,Math.min(1,frac||0));const n=Math.max(1,Math.min(steps||1,12)),done=Math.round(frac*n);let dots='';
  for(let i=1;i<=n;i++){const q=bez(i/n),last=i===n,on=i<=done;dots+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${last?5.4:3.2}" fill="${on?col:'#fff'}" stroke="${on?col:'#c5c8d6'}" stroke-width="${on?0:1.6}"/>`}
- return `<svg viewBox="0 0 300 44" class="sw" aria-hidden="true"><path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="#e4e6ee" stroke-width="6" stroke-linecap="round"/>${frac>0?`<path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(frac*100).toFixed(1)} 100"/>`:''}${dots}</svg>`}
+ return `<svg viewBox="0 0 300 44" class="swsh" aria-hidden="true"><path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="#e4e6ee" stroke-width="6" stroke-linecap="round"/>${frac>0?`<path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(frac*100).toFixed(1)} 100"/>`:''}${dots}</svg>`}
 
 /* --- the 3D coin: real thickness (stacked edge), reeded rim, bevelled face, engraved logo --- */
 const MP={bronze:{f:['#f3bf9f','#dc9468','#b6683d','#8e4b27','#c9825a','#efb592','#a65f38'],e:['#8a4a28','#d08a5e','#6d3a1c','#b8724a','#5a2f16','#c4805a','#7a4222']},
