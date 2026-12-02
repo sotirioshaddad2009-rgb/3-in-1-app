@@ -544,6 +544,49 @@ html[dir=rtl] .vname{letter-spacing:0;line-height:1.05}
 .vempty{grid-column:1/-1;text-align:center;opacity:.55;margin:40px 0}
 .vcoin .lockic{width:20%;height:20%;top:78%;left:50%}.vcoin .coinw.lk .coin{opacity:.6}
 .vl b{direction:ltr;unicode-bidi:isolate}
+
+/* ---- loyalty pages (light, Orvan) ---- */
+.page[data-tl]{background:linear-gradient(180deg,var(--tn,#f8e6db) 0,var(--paper) 460px);transition:background .5s}
+.tl{padding-bottom:20px;overflow-x:clip}.tl .phead{padding-inline:16px}
+.tlh{padding:14px 22px 0}.tlh small{display:block;font:600 12.5px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--ti,#6f3517);opacity:.75}
+.tln{margin-top:8px;font:800 clamp(52px,17.5vw,84px)/.95 var(--f);letter-spacing:-.04em;white-space:nowrap;background:linear-gradient(172deg,var(--ti) 5%,var(--tc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[dir=rtl] .tln{letter-spacing:0;line-height:1.15}
+.tls{position:relative;height:290px;margin-top:4px}
+.tcoin{position:absolute;inset-inline-end:-44px;top:10px;width:244px;height:244px}
+.trail{position:absolute;inset-inline-start:20px;top:18px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px}
+.trail::before{content:"";position:absolute;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--tc),transparent);opacity:.35;z-index:-1}
+.trail button{border:0;background:var(--paper);padding:4px;border-radius:50%;display:grid;place-items:center;min-width:44px;min-height:44px;box-shadow:0 2px 8px rgba(30,20,10,.12)}
+.trail button.on{box-shadow:0 0 0 2px var(--lapis),0 4px 12px rgba(30,20,10,.18)}
+.tdh{display:flex;justify-content:space-between;gap:10px;padding:6px 22px 10px;font:600 14px/1.3 var(--f)}.tdh span{color:var(--ink-3);font-weight:500}
+.tsts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.tst{background:var(--paper);border-radius:22px;padding:14px 14px 8px;box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
+.tst small{display:block;font:600 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.tsn{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}.tsn b{font:800 36px/1 var(--f);letter-spacing:-.03em;color:var(--ink)}.tsn span{font:500 13px/1 var(--f);color:var(--ink-3)}
+.sw{display:block;width:100%;height:auto;overflow:visible}
+.tled{margin:14px 16px 0}.tled h5{margin:0 0 8px}.tl1{display:flex;align-items:baseline;gap:8px;padding:8px 0;font-size:15px}.tl1 i{flex:1;border-bottom:1.5px dotted #cfd1dc;transform:translateY(-3px)}.tl1 b{direction:ltr;unicode-bidi:isolate;color:var(--ti)}
+.tlk{margin:12px 16px 0;background:var(--paper);border-radius:22px;box-shadow:var(--sh),inset 0 0 0 1px var(--line);overflow:hidden}.tlk button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:17px 18px;font:600 16px/1 var(--f);min-height:52px;color:var(--ink)}.tlk button:last-child{border-bottom:0}
+.mh{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 22px 0}.mhn b{display:block;font:800 64px/.9 var(--f);letter-spacing:-.04em;color:var(--ti)}.mhn span{display:block;margin-top:6px;font:500 13.5px/1.3 var(--f);color:var(--ink-3);max-width:190px}.mht{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f);padding:8px 14px 8px 10px;border-radius:99px;background:var(--paper);box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
+.mg{padding:18px 16px 0}.mgh{display:flex;align-items:center;gap:8px;margin:0 4px 10px;color:var(--ti)}.mgh b{font:700 15px/1 var(--f)}.mgh small{color:var(--ink-3)}
+.mc{display:grid;grid-template-columns:48px 1fr auto;gap:2px 12px;align-items:start;background:var(--paper);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
+.mci{grid-row:1;width:48px;height:48px;border-radius:14px;background:var(--tn);color:var(--ti);display:grid;place-items:center}
+.mcb b{display:block;font:700 16px/1.25 var(--f)}.mcb small{display:block;color:var(--ink-3);font-size:13px;line-height:1.5;margin-top:2px}
+.mcr{display:inline-flex;align-items:center;gap:4px;background:#fbf0e6;color:#8a4416;border-radius:99px;padding:5px 9px;font:700 12.5px/1 var(--f)}.mcr i{font-style:normal}
+.mcs{grid-column:1/-1;margin-top:8px}.mcf{grid-column:1/-1;display:flex;justify-content:space-between;font:500 12.5px/1 var(--f);color:var(--ink-3)}.mcf .num{color:var(--ink);font-weight:700}
+.mc.lk .mci{filter:grayscale(1);opacity:.55}.mc.lk .mcb b{color:var(--ink-3)}.mc.ex{opacity:.6}.mc.cp .mcf .num{color:var(--ok)}
+/* ---- 3D coin ---- */
+.c3{position:relative;width:var(--s);height:var(--s);perspective:1100px}
+.c3r{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-26deg) rotateX(9deg);animation:c3s 8s ease-in-out infinite alternate}
+@keyframes c3s{from{transform:rotateY(-31deg) rotateX(11deg)}to{transform:rotateY(-18deg) rotateX(6deg)}}
+.c3e{position:absolute;inset:0;transform-style:preserve-3d}.c3e i{position:absolute;inset:0;border-radius:50%}
+.c3f{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 0 0 3px rgba(0,0,0,.14),inset 5px 6px 10px rgba(255,255,255,.3),inset -7px -8px 12px rgba(0,0,0,.3)}
+.c3f .coin{position:absolute;inset:0;width:100%;height:100%}
+.c3g{position:absolute;inset:0;border-radius:50%;background:radial-gradient(110% 80% at 26% 16%,rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(118deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.4) 47%,rgba(255,255,255,0) 56%),linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%);pointer-events:none}
+.c3rim{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.36) 0 .6deg,rgba(255,255,255,.2) .6deg 1.2deg);-webkit-mask:radial-gradient(circle,transparent 95.8%,#000 96.2%);mask:radial-gradient(circle,transparent 95.8%,#000 96.2%);pointer-events:none}
+.c3sh{position:absolute;left:6%;right:-10%;bottom:-7%;height:13%;background:radial-gradient(ellipse at 50% 50%,rgba(40,24,12,.4),rgba(40,24,12,0) 70%);filter:blur(7px)}
+.c3.lk .c3f{filter:grayscale(.85) brightness(1.08);opacity:.62}.c3.lk .lockic{position:absolute;left:50%;top:76%;width:19%;height:19%;transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){.c3r{animation:none}}
+.coinw.t-platinum{filter:drop-shadow(.6px .8px 0 #4a6483) drop-shadow(0 1.5px 2px rgba(40,60,90,.4))}.coinw.t-ruby{filter:drop-shadow(.6px .8px 0 #7a1424) drop-shadow(0 1.5px 2px rgba(90,10,25,.4))}
+.sw{height:34px;width:auto;max-width:100%}.tl .seg{display:flex;overflow-x:auto;scrollbar-width:none}.tl .seg::-webkit-scrollbar{display:none}.tl .seg button{white-space:nowrap;flex:none;padding-inline:14px}
 </style>
 
 <div class="intro" id="intro" aria-hidden="true">
@@ -765,20 +808,24 @@ let pT;function push(title,sub){if(!S.notif.orders)return;$('#pushT').textConten
 $('#push').onclick=()=>{$('#push').classList.remove('in');openOrders()};
 
 const COIN_LOGO='<path d="M104 48 C68 46 46 80 48 110 C50 142 76 158 102 156 C132 153 152 126 150 96 C148 66 130 48 104 48 C96 49 88 53 83 59"/><path d="M172 154 L174 104 C178 112 184 106 192 101 C200 97 208 99 213 106"/><path d="M230 102 L254 154 L281 102"/><path d="M338 112 C328 100 307 100 300 116 C292 132 300 155 318 155 C333 155 339 141 341 124 L341 102 L343 152 C345 156 352 156 356 151"/><path d="M374 154 L374 104 C377 114 384 103 397 102 C411 101 419 110 419 124 L419 154"/><path d="M52 184 C150 194 300 190 432 174"/><circle cx="440" cy="172" r="5" stroke-width="9"/>';
-const TIERS=[{k:'bronze',ar:'برونزي',en:'Bronze',jd:0,ms:0,mult:1,bonus:0,col:'#e0703a'},{k:'silver',ar:'فضي',en:'Silver',jd:50,ms:3,mult:1.25,bonus:20,col:'#7b8794'},{k:'gold',ar:'ذهبي',en:'Gold',jd:150,ms:8,mult:1.5,bonus:50,col:'#d9a21b'}];
-const TSUF={bronze:'',silver:'S',gold:'G'};
+const METALS={bronze:{u:'',col:'#b4693c',tint:'#f8e6db',ink:'#6f3517'},silver:{u:'S',col:'#7b8794',tint:'#eaeef3',ink:'#47525f'},gold:{u:'G',col:'#c9921a',tint:'#fbf0cc',ink:'#76540a'},platinum:{u:'P',col:'#5b7fa6',tint:'#e4eef8',ink:'#2c4a6d'},ruby:{u:'R',col:'#b3263a',tint:'#fbe3e7',ink:'#771323'}};
+const DEF_TIERS=[{k:'bronze',metal:'bronze',ar:'برونزي',en:'Bronze',jd:0,ms:0,mult:1,bonus:0,extra:[]},{k:'silver',metal:'silver',ar:'فضي',en:'Silver',jd:50,ms:3,mult:1.25,bonus:20,extra:[]},{k:'gold',metal:'gold',ar:'ذهبي',en:'Gold',jd:150,ms:8,mult:1.5,bonus:50,extra:[{ar:'مهمة حصرية',en:'Exclusive mission',v:'✓'}]}];
+let TIERS=DEF_TIERS;
 const tierOf=k=>TIERS.find(x=>x.k===k)||TIERS[0];
 const tierName=x=>bi(x.ar,x.en);
-function coinSVG(sz,tier,ring,fill){const T=tierOf(tier||(S.tier&&S.tier.k)),u=TSUF[T.k],en=L()==='en';
- const rim=T.k==='gold'?'#7a5410':T.k==='silver'?'#5c636d':'#6b3a28';
- const mol=(()=>{if(!fill||!(fill.f>0))return '';const f=Math.min(1,fill.f),nu=TSUF[fill.t]||'';if(f>=.995)return `<circle cx="32" cy="32" r="31.7" fill="url(#cnD${nu})"/>`;const y=Math.max(2,64-64*f);let w='M-32 '+y.toFixed(2);for(let i=0;i<9;i++)w+=(i?'t16 0':'q8 -2.4 16 0');w+='V70H-32Z';
-  return `<g clip-path="url(#cnClip)"><g class="mw"><path d="${w}" fill="url(#cnD${nu})"/><path d="${w.replace('V70H-32Z','')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".55"/></g></g>`})();
- const rt=ring?`<defs><path id="cnRT${u}" d="M6.9 32A25.1 25.1 0 0 1 57.1 32"/><path id="cnRB${u}" d="M5.6 32A26.4 26.4 0 0 0 58.4 32"/></defs><g filter="url(#cnK${u})"><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4.3:4.8}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRT${u}" startOffset="50%">${en?T.en.toUpperCase()+' TIER':'فئة '+T.ar}</textPath></text><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?3.8:4.4}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRB${u}" startOffset="50%">${en?'ORVAN · JORDAN':'أورفان · الأردن'}</textPath></text></g>`:'';
- return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/><circle cx="32" cy="32" r="31.2" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="1" stroke-dasharray=".55 .5"/><circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity=".5"/>${mol}
+const metalOf=T=>METALS[T&&(T.metal||T.k)]||METALS.bronze;
+function coinSVG(sz,tier,ring,fill,nobase){const T=tierOf(tier||(S.tier&&S.tier.k)),mt=T.metal||T.k,u=metalOf(T).u,en=L()==='en';
+ const rim={gold:'#7a5410',silver:'#5c636d',platinum:'#3f5470',ruby:'#6a0f1e'}[mt]||'#6b3a28';
+ const mol=(()=>{if(!fill||!(fill.f>0))return '';const f=Math.min(1,fill.f),nu=metalOf(tierOf(fill.t)).u;if(f>=.995)return `<circle cx="32" cy="32" r="31.7" fill="url(#cnD${nu})"/>`;const y=Math.max(2,64-64*f);let w='M-32 '+y.toFixed(2);for(let i=0;i<9;i++)w+=(i?'t16 0':'q8 -2.4 16 0');w+='V70H-32Z';
+  return `<g clip-path="url(#cnClip)"><g class="mw"><path d="${w}" fill="url(#cnD${nu})"/><path d="${w.replace('V70H-32Z','')}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".6"/></g></g>`})();
+ const rt=ring?`<defs><path id="cnRT${u}" d="M6.9 32A25.1 25.1 0 0 1 57.1 32"/><path id="cnRB${u}" d="M5.6 32A26.4 26.4 0 0 0 58.4 32"/></defs><g filter="url(#cnK${u})"><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4.5:5}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRT${u}" startOffset="50%">${en?T.en.toUpperCase()+' TIER':'فئة '+T.ar}</textPath></text><text font-family="Readex Pro,system-ui,sans-serif" font-weight="700" font-size="${en?4:4.6}" ${en?'letter-spacing=".9"':''} text-anchor="middle" fill="#fff"><textPath href="#cnRB${u}" startOffset="50%">${en?'ORVAN · JORDAN':'أورفان · الأردن'}</textPath></text></g>`:'';
+ const base=nobase?'':`<circle cx="32" cy="32" r="31.7" fill="url(#cnD${u})"/><circle cx="32" cy="32" r="31.2" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="1" stroke-dasharray=".55 .5"/>`;
+ return `<svg class="coin" viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true">${base}<circle cx="32" cy="32" r="31.7" filter="url(#cnG)" opacity="${nobase?.32:.5}"/>${mol}
  <g filter="url(#cnK${u})"><circle cx="32" cy="32" r="${ring?29.6:28.2}" fill="none" stroke="#fff" stroke-width="1.5"/></g>${rt}
  <g filter="url(#cnK${u})"><g transform="translate(${ring?'9.6 22.4':'6.2 19.9'}) scale(${ring?.0905:.104})" fill="none" stroke="#fff" stroke-width="${ring?27:25}" stroke-linecap="round" stroke-linejoin="round">${COIN_LOGO}</g></g></svg>`}
+
 const LOCKSVG='<svg class="lockic" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#c2202f" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="#d6293a"/><circle cx="12" cy="15" r="1.7" fill="#7a0f19"/><path d="M12 15.5v2.6" stroke="#7a0f19" stroke-width="1.6" stroke-linecap="round"/></svg>';
-const coinHTML=(sz,big,tier,locked,ring,fill)=>`<span class="coinw${big?' big':''}${locked?' lk':''} t-${(tier||(S.tier&&S.tier.k)||'bronze')}" style="--cs:${sz}px">${coinSVG(sz,tier,ring,fill)}${locked?LOCKSVG:''}</span>`;
+const coinHTML=(sz,big,tier,locked,ring,fill)=>`<span class="coinw${big?' big':''}${locked?' lk':''} t-${(tierOf(tier||(S.tier&&S.tier.k)).metal||'bronze')}" style="--cs:${sz}px">${coinSVG(sz,tier,ring,fill)}${locked?LOCKSVG:''}</span>`;
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="cnR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbd2ae"/><stop offset=".25" stop-color="#cf7a45"/><stop offset=".5" stop-color="#7d3a1b"/><stop offset=".75" stop-color="#d98a58"/><stop offset="1" stop-color="#f6b88c"/></linearGradient>
 <linearGradient id="cnR2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd2a0"/><stop offset=".4" stop-color="#a95a22"/><stop offset="1" stop-color="#5e2a0b"/></linearGradient>
@@ -796,6 +843,10 @@ document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="
 <radialGradient id="cnDG" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e6b84b"/><stop offset="1" stop-color="#ab781d"/></radialGradient>
 <filter id="cnKS" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#f6f8fb" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#4a5260" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
 <filter id="cnKG" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#ffe9a3" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#5a3c08" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
+<radialGradient id="cnDP" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#f1f6fc"/><stop offset=".5" stop-color="#bccddf"/><stop offset="1" stop-color="#7f98b5"/></radialGradient>
+<radialGradient id="cnDR" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#f7aab5"/><stop offset=".5" stop-color="#d4506a"/><stop offset="1" stop-color="#8d1a2f"/></radialGradient>
+<filter id="cnKP" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#eef4fb" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#2a3f58" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
+<filter id="cnKR" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".38" result="b"/><feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.4" lighting-color="#fbb7c1" result="d"><feDistantLight azimuth="225" elevation="46"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="top"/><feOffset in="SourceAlpha" dx=".45" dy=".65" result="o"/><feGaussianBlur in="o" stdDeviation=".3" result="os"/><feFlood flood-color="#4d0a15" flood-opacity=".5"/><feComposite in2="os" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="top"/></feMerge></filter>
 <clipPath id="cnClip"><circle cx="32" cy="32" r="31.4"/></clipPath></defs></svg>`);
 function head(){const a=addr();$('#addrTx').textContent=a?`${labelName(a.label)} · ${areaName(a.area)}`:t('chooseAddr');try{runMissions()}catch(e){}$('#ptsBtn').innerHTML=coinHTML(26)+`<span>${S.pts}</span>`;const p=$('#proBtn');p.classList.toggle('off',!proOn());p.textContent=proOn()?'Pro ✓':'Pro'}
 const labelName=l=>({home:t('home'),work:t('work'),other:t('other')}[l]||l);
@@ -1199,7 +1250,7 @@ function drawMe(P){const u=S.user;const a=addr();
 function subPage(title,body,attrs){return page(`<div class="wrap">${ph(title)}<div class="sbody">${body}</div></div>`,null,attrs)}
 
 function signOutAll(){const cl=S.cloud;try{if(cl&&cl.token)fetch(CLOUD.url+'/auth/v1/logout',{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+cl.token}}).catch(()=>{})}catch(e){}
- ownerLock(null,true);const K=['lang','theme','rdb','archive','hidden','known','cfg','wipe2','accounts','partners','log','hideLo','ownerEmail'],keep={};K.forEach(k=>{if(k in S)keep[k]=S[k]});
+ ownerLock(null,true);const K=['lang','theme','rdb','archive','hidden','known','cfg','wipe2','accounts','partners','log','hideLo','ownerEmail','loy'],keep={};K.forEach(k=>{if(k in S)keep[k]=S[k]});
  S=Object.assign(cloneDEF(),keep);S.keep=true;COrd=[];try{VS=null}catch(e){}try{sessionStorage.removeItem('orvan_s');sessionStorage.removeItem('orvan_os')}catch(e){}try{localStorage.removeItem('orvan_gps')}catch(e){}GPS=null;save()}
 function changePwSheet(){const u=S.user;if(!u)return;const ac=(S.accounts||[]).find(x=>x.id===u.id||x.phone===u.phone);
  const f=(id,l,ac2)=>`<label class="fld">${l}<span class="pwrow"><input id="${id}" type="password" dir="ltr" autocomplete="${ac2}"><button type="button" data-showpw>${bi('إظهار','Show')}</button></span></label>`;
@@ -1215,74 +1266,145 @@ function openAddrs(){const P=subPage(t('myAddrs'),'<div id="al"></div>');const d
   else if(b=e.target.closest('[data-ed]'))addrEdit(S.addrs.find(a=>a.id===b.dataset.ed),draw);else if(e.target.closest('#na'))addrEdit(null,draw)}}
 function openPayMethods(){const P=subPage(t('payMethods'),`<div id="pm"></div><p class="note" style="margin-top:12px">${t('cardSoon')}</p>`);const draw=()=>{P.querySelector('#pm').innerHTML=[['cash','cash',''],['card','card','demoPay'],['cliq','cliq','demoPay']].map(([v,a1,a2])=>`<button class="opt" data-pay="${v}" aria-pressed="${S.pay===v}"><span class="rd"></span><span class="t"><b>${t(a1)}</b>${a2?`<small>${t(a2)}</small>`:''}</span></button>`).join('')};draw();P.onclick=e=>{const b=e.target.closest('[data-pay]');if(b){S.pay=b.dataset.pay;save();draw()}}}
 
-/* ================= loyalty tiers + missions ================= */
+/* ================= loyalty tiers + missions (owner-configurable) ================= */
 const DAY=864e5;
+const MICON={bag:'M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2',pin:'M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10zM12 12.5a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z',route:'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17c5 0 3-8 8-8',cup:'M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9zM16 10h2a2 2 0 0 1 0 4h-2M8 4v2M12 4v2',cake:'M5 13h14v6H5zM7 13V9h10v4M12 9V6',family:'M8 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM16.5 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3 19c0-3 2.2-5 5-5s5 2 5 5M14.5 19c0-2.2 1.4-3.6 3.2-3.6S21 16.8 21 19',star:'M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z',calendar:'M5 7h14v12H5zM5 11h14M9 4v4M15 4v4',crown:'M3 8l4 4 5-6 5 6 4-4-2 11H5z',target:'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',bolt:'M13 3L5 13h6l-1 8 8-10h-6z',gift:'M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8c-3 0-4-3-2-4s3 1 2 4zM12 8c3 0 4-3 2-4s-3 1-2 4z',map:'M9 5l-5 2v12l5-2 6 2 5-2V5l-5 2-6-2zM9 5v12M15 7v12'};
+const MIC_NAMES={bag:['حقيبة','Bag'],pin:['موقع','Pin'],route:['مسار','Route'],cup:['فنجان','Cup'],cake:['كيك','Cake'],family:['عائلة','Family'],star:['نجمة','Star'],calendar:['تقويم','Calendar'],crown:['تاج','Crown'],target:['هدف','Target'],bolt:['برق','Bolt'],gift:['هدية','Gift'],map:['خريطة','Map']};
+const micon=(k,sz)=>`<svg viewBox="0 0 24 24" width="${sz||24}" height="${sz||24}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MICON[k]||MICON.target}"/></svg>`;
+const DEF_MISSIONS=[
+ {id:'first',ic:'bag',ar:'أول طلب',en:'First order',dAr:'اطلب أول وجبة لك من Orvan.',dEn:'Place your first order on Orvan.',goal:1,coins:10,tier:'bronze',metric:'orders'},
+ {id:'addr',ic:'pin',ar:'احفظ عنوانك',en:'Save your address',dAr:'أضف عنواناً لتوصيل أسرع.',dEn:'Add an address for faster delivery.',goal:1,coins:5,tier:'bronze',metric:'addr'},
+ {id:'three',ic:'route',ar:'ثلاثة طلبات',en:'Three orders',dAr:'استلم ٣ طلبات.',dEn:'Receive 3 orders.',goal:3,coins:15,tier:'bronze',metric:'orders'},
+ {id:'places',ic:'map',ar:'جرّب أماكن جديدة',en:'Try new places',dAr:'اطلب من ٣ مطاعم مختلفة.',dEn:'Order from 3 different restaurants.',goal:3,coins:15,tier:'bronze',metric:'places'},
+ {id:'cafe',ic:'cup',ar:'وقت القهوة',en:'Café time',dAr:'اطلب من مقهى.',dEn:'Order from a café.',goal:1,coins:8,tier:'bronze',metric:'group',param:'cafe'},
+ {id:'sweet',ic:'cake',ar:'حلّي يومك',en:'Sweet tooth',dAr:'اطلب من محل حلويات.',dEn:'Order from a sweets shop.',goal:1,coins:8,tier:'bronze',metric:'group',param:'sweet'},
+ {id:'big',ic:'family',ar:'طلب عائلي',en:'Family order',dAr:'اطلب بقيمة ١٥ د.أ أو أكثر.',dEn:'Place an order of JD 15 or more.',goal:1,coins:12,tier:'bronze',metric:'big',param:15},
+ {id:'five',ic:'star',ar:'خمسة طلبات',en:'Five orders',dAr:'استلم ٥ طلبات.',dEn:'Receive 5 orders.',goal:5,coins:25,tier:'silver',metric:'orders'},
+ {id:'month',ic:'calendar',ar:'٤ طلبات هذا الشهر',en:'4 orders this month',dAr:'استلم ٤ طلبات خلال الشهر الحالي.',dEn:'Receive 4 orders in the current month.',goal:4,coins:30,tier:'silver',metric:'month'},
+ {id:'ten',ic:'crown',ar:'عشرة طلبات',en:'Ten orders',dAr:'استلم ١٠ طلبات.',dEn:'Receive 10 orders.',goal:10,coins:60,tier:'gold',metric:'orders'}];
+let MISSIONS=DEF_MISSIONS;
+function loyApply(){const L0=S.loy;TIERS=(L0&&L0.tiers&&L0.tiers.length)?L0.tiers.slice().sort((a,b)=>a.jd-b.jd):DEF_TIERS;if(TIERS[0]){TIERS[0].jd=0;TIERS[0].ms=0}MISSIONS=((L0&&L0.missions)?L0.missions:DEF_MISSIONS).filter(m=>m.on!==false)}
 const tierIdx=()=>{const i=TIERS.findIndex(x=>x.k===(S.tier&&S.tier.k));return i<0?0:i};
-const tierMult=()=>TIERS[tierIdx()].mult;
+const tierMult=()=>TIERS[tierIdx()].mult||1;
 const mkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dn=()=>(S.orders||[]).filter(o=>o.status==='done');
 const grpOfOrder=o=>{const r=rest(o.r);return r?groupOf(r):''};
-const MISSIONS=[
- {id:'first',e:'🛵',ar:'أول طلب',en:'First order',dAr:'اطلب أول وجبة لك من Orvan.',dEn:'Place your first order on Orvan.',goal:1,coins:10,tier:'bronze',f:()=>dn().length},
- {id:'addr',e:'📍',ar:'احفظ عنوانك',en:'Save your address',dAr:'أضف عنواناً لتوصيل أسرع.',dEn:'Add an address for faster delivery.',goal:1,coins:5,tier:'bronze',f:()=>(S.addrs||[]).length},
- {id:'three',e:'🍽️',ar:'ثلاثة طلبات',en:'Three orders',dAr:'استلم ٣ طلبات.',dEn:'Receive 3 orders.',goal:3,coins:15,tier:'bronze',f:()=>dn().length},
- {id:'places',e:'🗺️',ar:'جرّب أماكن جديدة',en:'Try new places',dAr:'اطلب من ٣ مطاعم مختلفة.',dEn:'Order from 3 different restaurants.',goal:3,coins:15,tier:'bronze',f:()=>new Set(dn().map(o=>o.r)).size},
- {id:'cafe',e:'☕',ar:'وقت القهوة',en:'Café time',dAr:'اطلب من مقهى.',dEn:'Order from a café.',goal:1,coins:8,tier:'bronze',f:()=>dn().filter(o=>grpOfOrder(o)==='cafe').length},
- {id:'sweet',e:'🍰',ar:'حلّي يومك',en:'Sweet tooth',dAr:'اطلب من محل حلويات.',dEn:'Order from a sweets shop.',goal:1,coins:8,tier:'bronze',f:()=>dn().filter(o=>grpOfOrder(o)==='sweet').length},
- {id:'big',e:'👨‍👩‍👧',ar:'طلب عائلي',en:'Family order',dAr:'اطلب بقيمة ١٥ د.أ أو أكثر.',dEn:'Place an order of JD 15 or more.',goal:1,coins:12,tier:'bronze',f:()=>dn().filter(o=>o.sub>=15).length},
- {id:'five',e:'⭐',ar:'خمسة طلبات',en:'Five orders',dAr:'استلم ٥ طلبات.',dEn:'Receive 5 orders.',goal:5,coins:25,tier:'silver',f:()=>dn().length},
- {id:'month',e:'📅',ar:'٤ طلبات هذا الشهر',en:'4 orders this month',dAr:'استلم ٤ طلبات خلال الشهر الحالي.',dEn:'Receive 4 orders in the current month.',goal:4,coins:30,tier:'silver',monthly:true,f:()=>dn().filter(o=>mkey(o.t3||o.at||0)===mkey(Date.now())).length},
- {id:'ten',e:'👑',ar:'عشرة طلبات',en:'Ten orders',dAr:'استلم ١٠ طلبات.',dEn:'Receive 10 orders.',goal:10,coins:60,tier:'gold',f:()=>dn().length}];
-const mState=m=>{const ti=tierIdx(),mi=TIERS.findIndex(x=>x.k===m.tier);const key=m.monthly?m.id+':'+mkey(Date.now()):m.id;const done=!!(S.missions&&S.missions[key]);return {done,locked:!done&&mi>ti,p:Math.min(m.goal,m.f()),key}};
+const isMonthly=m=>m.metric==='month'||!!m.monthly;
+function mf(m){const d=dn();switch(m.metric){case 'orders':return d.length;case 'places':return new Set(d.map(o=>o.r)).size;case 'group':return d.filter(o=>grpOfOrder(o)===(m.param||'rest')).length;case 'big':return d.filter(o=>(o.sub||0)>=(+m.param||15)).length;case 'addr':return (S.addrs||[]).length;case 'month':return d.filter(o=>mkey(o.t3||o.at||0)===mkey(Date.now())).length;default:return 0}}
+const mState=m=>{const ti=tierIdx(),mi=Math.max(0,TIERS.findIndex(x=>x.k===m.tier));const key=isMonthly(m)?m.id+':'+mkey(Date.now()):m.id;const done=!!(S.missions&&S.missions[key]);return {done,locked:!done&&mi>ti,p:Math.min(m.goal,mf(m)),key}};
 function tierStats(){const now=Date.now(),cut=now-90*DAY;const spent=dn().filter(o=>(o.t3||o.at||0)>=cut).reduce((a,o)=>a+(o.sub||0),0);const ms=Object.values(S.missions||{}).filter(x=>x.t>=cut).length;return {spent,ms}}
-function runMissions(){if(!S.missions)S.missions={};if(!S.tierBonus)S.tierBonus={};if(!S.mexp)S.mexp=[];const now=Date.now();let ch=false,up=null;
- if(S.mlast&&S.mlast!==mkey(now)){MISSIONS.filter(m=>m.monthly).forEach(m=>{if(!S.missions[m.id+':'+S.mlast])S.mexp.unshift({id:m.id,month:S.mlast})});ch=true}
+function runMissions(){loyApply();if(!S.missions)S.missions={};if(!S.tierBonus)S.tierBonus={};if(!S.mexp)S.mexp=[];const now=Date.now();let ch=false,up=null;
+ if(S.mlast&&S.mlast!==mkey(now)){MISSIONS.filter(isMonthly).forEach(m=>{if(!S.missions[m.id+':'+S.mlast])S.mexp.unshift({id:m.id,month:S.mlast})});ch=true}
  if(S.mlast!==mkey(now)){S.mlast=mkey(now);ch=true}
- let again=true,guard=0;while(again&&guard++<4){again=false;
+ let again=true,guard=0;while(again&&guard++<6){again=false;
   MISSIONS.forEach(m=>{const st=mState(m);if(st.done||st.locked)return;if(st.p>=m.goal){S.missions[st.key]={t:now,c:m.coins};S.pts+=m.coins;S.ptsLog.unshift({t:now,n:m.coins,w:'mission'});ch=true;toast(bi('أنجزت مهمة: '+m.ar+' · +'+m.coins+' قطعة','Mission done: '+m.en+' · +'+m.coins+' coins'))}});
   const {spent,ms}=tierStats();let want=0;TIERS.forEach((x,i)=>{if(spent>=x.jd&&ms>=x.ms)want=i});const ci=tierIdx();
-  if(!S.tier){S.tier={k:'bronze',metAt:now};ch=true}
-  if(want>ci){S.tier={k:TIERS[want].k,metAt:now};const T=TIERS[want];if(!S.tierBonus[T.k]){S.tierBonus[T.k]=now;S.pts+=T.bonus;S.ptsLog.unshift({t:now,n:T.bonus,w:'tier'})}up=T;ch=true;again=true}
+  if(!S.tier){S.tier={k:TIERS[0].k,metAt:now};ch=true}
+  if(want>ci){S.tier={k:TIERS[want].k,metAt:now};const T=TIERS[want];if(!S.tierBonus[T.k]){S.tierBonus[T.k]=now;if(T.bonus>0){S.pts+=T.bonus;S.ptsLog.unshift({t:now,n:T.bonus,w:'tier'})}}up=T;ch=true;again=true}
   else if(want===ci){if(now-(S.tier.metAt||0)>DAY){S.tier.metAt=now;ch=true}}
   else if(now-(S.tier.metAt||0)>90*DAY){S.tier={k:TIERS[want].k,metAt:now};ch=true}}
  if(up)toast(bi('ترقية! أصبحت عضواً '+up.ar,'Level up! You are now '+up.en));
  if(ch){save()}return ch}
-function nextProgress(){const ci=tierIdx(),N=TIERS[ci+1];if(!N)return 1;const {spent,ms}=tierStats();return (Math.min(1,spent/N.jd)+Math.min(1,ms/N.ms))/2}
-const VCOL={bronze:{bg:'#1b1210',m1:'#f4b799',m2:'#b4693c'},silver:{bg:'#11161c',m1:'#f3f6fa',m2:'#97a0ad'},gold:{bg:'#181409',m1:'#ffe596',m2:'#c08718'}};
-const TBEN=[[['العملات على كل طلب','Coins per order','×1']],[['العملات على كل طلب','Coins per order','×1.25'],['قطع ترحيب عند الوصول','Welcome coins on arrival','+20']],[['العملات على كل طلب','Coins per order','×1.5'],['قطع ترحيب عند الوصول','Welcome coins on arrival','+50'],['مهمة حصرية','Exclusive mission','✓']]];
+function nextProgress(){const ci=tierIdx(),N=TIERS[ci+1];if(!N)return 1;const {spent,ms}=tierStats();return (Math.min(1,N.jd?spent/N.jd:1)+Math.min(1,N.ms?ms/N.ms:1))/2}
+const tierBenefits=T=>{const o=[[bi('العملات على كل طلب','Coins per order'),'×'+(+T.mult||1)]];if(T.bonus>0)o.push([bi('قطع ترحيب عند الوصول','Welcome coins on arrival'),'+'+T.bonus]);(T.extra||[]).forEach(x=>{if(x&&(x.ar||x.en))o.push([bi(x.ar||x.en,x.en||x.ar),x.v||'✓'])});return o};
+
+/* --- Orvan pen-stroke progress: the underline from the logo, drawn as far as you got --- */
+const SW=[[6,26],[70,36],[170,34],[288,14]];
+const bez=t=>{const u=1-t;return [0,1].map(i=>u*u*u*SW[0][i]+3*u*u*t*SW[1][i]+3*u*t*t*SW[2][i]+t*t*t*SW[3][i])};
+function swoosh(frac,steps,col){col=col||'var(--lapis)';frac=Math.max(0,Math.min(1,frac||0));const n=Math.max(1,Math.min(steps||1,12)),done=Math.round(frac*n);let dots='';
+ for(let i=1;i<=n;i++){const q=bez(i/n),last=i===n,on=i<=done;dots+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${last?5.4:3.2}" fill="${on?col:'#fff'}" stroke="${on?col:'#c5c8d6'}" stroke-width="${on?0:1.6}"/>`}
+ return `<svg viewBox="0 0 300 44" class="sw" aria-hidden="true"><path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="#e4e6ee" stroke-width="6" stroke-linecap="round"/>${frac>0?`<path d="M6 26C70 36 170 34 288 14" pathLength="100" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(frac*100).toFixed(1)} 100"/>`:''}${dots}</svg>`}
+
+/* --- the 3D coin: real thickness (stacked edge), reeded rim, bevelled face, engraved logo --- */
+const MP={bronze:{f:['#f3bf9f','#dc9468','#b6683d','#8e4b27','#c9825a','#efb592','#a65f38'],e:['#8a4a28','#d08a5e','#6d3a1c','#b8724a','#5a2f16','#c4805a','#7a4222']},
+ silver:{f:['#f7f9fc','#d6dbe3','#aeb5c0','#8a929f','#c4cad3','#eef1f5','#9aa2ae'],e:['#6e7683','#c3c8d1','#555d69','#aeb4be','#444b56','#b6bcc6','#656d79']},
+ gold:{f:['#fff0b0','#f0c65a','#c8922a','#9c6c12','#dcae45','#ffe590','#b98521'],e:['#7d5610','#e0b24a','#5e3f08','#c99a30','#4b3206','#d6a63c','#6f4c0d']},
+ platinum:{f:['#eef4fb','#c3d3e6','#8fa7c2','#6a86a6','#aebfd5','#e2ecf7','#7b94b0'],e:['#4f6683','#b5c6dc','#3e536d','#9db3cd','#34465d','#a6b9d1','#566f8d']},
+ ruby:{f:['#f4a3ae','#d85a6e','#b02a42','#861528','#c74258','#f08c9b','#a02037'],e:['#6f1020','#c9485d','#4f0a16','#b23449','#3f0812','#bb3f54','#5f0e1c']}};
+function coin3D(sz,T,o){o=o||{};const mt=T.metal||T.k,P=MP[mt]||MP.bronze,th=Math.max(6,Math.round(sz*.05)),n=Math.max(10,Math.round(th*1.6));
+ const cg=(a,from)=>`conic-gradient(from ${from}deg,${a.map((c,i)=>c+' '+Math.round(i*360/a.length)+'deg').join(',')},${a[0]} 360deg)`;
+ let sl='';for(let i=1;i<=n;i++)sl+=`<i style="transform:translateZ(${(-(i*th/n)).toFixed(2)}px);background:${cg(P.e,i*2)}"></i>`;
+ return `<div class="c3${o.locked?' lk':''}" style="--s:${sz}px"><span class="c3sh"></span><div class="c3r"><div class="c3e">${sl}</div><div class="c3f" style="background:${cg(P.f,205)}">${coinSVG(sz,T.k,true,o.fill,true)}<span class="c3g"></span><span class="c3rim"></span>${o.locked?LOCKSVG:''}</div></div></div>`}
+
+/* --- tiers page --- */
 function openTiers(){runMissions();const cur=tierIdx();let sel=cur;
- const P=page(`<div class="vault" id="vlt"></div>`,null,{tiers:1,vault:1});
- const draw=()=>{const x=TIERS[sel],K=VCOL[x.k],en=L()==='en',st=sel<cur?'ach':sel===cur?'cur':'lock';const tg=sel<=cur?TIERS[cur+1]:x;const {spent,ms}=tierStats();
-  P.style.setProperty('--vbg',K.bg);P.style.setProperty('--m1',K.m1);P.style.setProperty('--m2',K.m2);
-  const frac=st==='cur'&&TIERS[cur+1]?nextProgress():st==='ach'||(st==='cur'&&!TIERS[cur+1])?1:0;
-  const fill=st==='cur'&&TIERS[cur+1]&&frac>0?{t:TIERS[cur+1].k,f:frac}:null;
-  const row=(lb,v,goal,unit)=>`<div class="vd"><small>${lb}</small><div class="vn"><b class="num">${unit==='jd'?Math.min(v,goal).toFixed(unit==='jd'&&goal%1===0?0:2):Math.min(v,goal)}</b><span class="num">/ ${unit==='jd'?goal+' '+bi('د.أ','JD'):goal}</span></div><i class="vb"><u style="width:${Math.round(100*Math.min(1,v/goal))}%"></u></i></div>`;
-  const data=tg?`<div class="vdh">${st==='cur'?bi('للوصول إلى ','To reach ')+tierName(tg):st==='lock'?bi('للوصول إلى ','To reach ')+tierName(x):''}<span>${bi('خلال ٩٠ يوماً','within 90 days')}</span></div>${row(bi('الإنفاق','Spent'),spent,tg.jd,'jd')}${row(bi('المهام','Missions'),ms,tg.ms,'n')}`:`<div class="vdh">${bi('أعلى مستوى. أنت في القمة.','Top tier. You are at the summit.')}</div>`;
-  P.querySelector('#vlt').innerHTML=`<div class="vtop">${backBtn()}<span>${bi('مسكوكة Orvan','Orvan mint')}</span></div>
-   <div class="vhero"><div class="vname">${en?x.en.toUpperCase():x.ar}</div><div class="vsub">${st==='cur'?bi('أنت هنا الآن','You are here now'):st==='ach'?bi('مستوى فتحته','A tier you unlocked'):bi('مستوى مقفل','Locked tier')}</div></div>
-   <div class="vstage"><div class="vrail">${TIERS.map((q,i)=>`<button data-vt="${i}" class="${i===sel?'on':''}" aria-label="${tierName(q)}">${coinHTML(i===sel?46:34,0,q.k,i>cur)}</button>`).join('')}</div><div class="vcoin">${coinHTML(250,1,x.k,st==='lock',1,fill)}</div></div>
-   <div class="vdata">${data}</div>
-   <div class="vled"><h5>${bi('مزايا '+x.ar,x.en+' benefits')}</h5>${TBEN[sel].map(b=>`<div class="vl"><span>${bi(b[0],b[1])}</span><i></i><b>${b[2]}</b></div>`).join('')}<p>${bi('مزايا إضافية قريباً.','More benefits are coming soon.')}</p></div>
-   <div class="vlk"><button data-tq="rw">${bi('عملاتي','My coins')}<em>${en?'→':'←'}</em></button><button data-tq="ms">${bi('المهام','Missions')}<em>${en?'→':'←'}</em></button><button data-tq="how">${bi('كيف أكسب','How to earn')}<em>${en?'→':'←'}</em></button></div>`;
-  P.querySelector('.back')?.addEventListener('click',()=>closePage(P))};
+ const P=page(`<div class="tl"><div class="phead">${backBtn()}<h3>${bi('مستويات الولاء','Loyalty tiers')}</h3></div><div id="tlb"></div></div>`,null,{tiers:1,tl:1});
+ const draw=()=>{const x=TIERS[sel],M=metalOf(x),en=L()==='en',st=sel<cur?'ach':sel===cur?'cur':'lock',tg=sel<=cur?TIERS[cur+1]:x,{spent,ms}=tierStats();
+  P.style.setProperty('--tn',M.tint);P.style.setProperty('--tc',M.col);P.style.setProperty('--ti',M.ink);
+  const frac=st==='cur'&&TIERS[cur+1]?nextProgress():st==='ach'||(st==='cur'&&!TIERS[cur+1])?1:0;const fill=st==='cur'&&TIERS[cur+1]&&frac>0?{t:TIERS[cur+1].k,f:frac}:null;
+  const stat=(lb,v,goal,unit)=>{const g=Math.max(goal,0),vv=Math.min(v,g||v);return `<div class="tst"><small>${lb}</small><div class="tsn"><b class="num">${unit==='jd'?(Math.round(vv*100)/100):vv}</b><span class="num">/ ${unit==='jd'?g+' '+bi('د.أ','JD'):g}</span></div>${swoosh(g?Math.min(1,v/g):1,unit==='jd'?5:Math.max(1,g))}</div>`};
+  const data=tg?`<div class="tdh"><b>${bi('للوصول إلى '+tg.ar,'To reach '+tg.en)}</b><span>${bi('خلال ٩٠ يوماً','within 90 days')}</span></div><div class="tsts">${stat(bi('الإنفاق','Spent'),spent,tg.jd,'jd')}${stat(bi('المهام','Missions'),ms,tg.ms,'n')}</div>`:`<div class="tdh"><b>${bi('أعلى مستوى. أنت في القمة.','Top tier. You are at the summit.')}</b></div>`;
+  P.querySelector('#tlb').innerHTML=`<div class="tlh"><small>${st==='cur'?bi('مستواك الآن','Your tier now'):st==='ach'?bi('مستوى فتحته','A tier you unlocked'):bi('مستوى مقفل','Locked tier')}</small><div class="tln">${en?esc(x.en).toUpperCase():esc(x.ar)}</div></div>
+   <div class="tls"><div class="trail">${TIERS.map((q,i)=>`<button data-vt="${i}" class="${i===sel?'on':''}" aria-label="${esc(tierName(q))}">${coinHTML(i===sel?44:34,0,q.k,i>cur)}</button>`).join('')}</div><div class="tcoin">${coin3D(244,x,{locked:st==='lock',fill})}</div></div>
+   ${data}
+   <div class="card tled"><h5>${bi('مزايا '+esc(x.ar),esc(x.en)+' benefits')}</h5>${tierBenefits(x).map(b=>`<div class="tl1"><span>${esc(b[0])}</span><i></i><b>${esc(b[1])}</b></div>`).join('')}<p class="note" style="margin:8px 0 0">${bi('المستويات والمزايا يحددها فريق Orvan.','Tiers and benefits are set by the Orvan team.')}</p></div>
+   <div class="tlk"><button data-tq="rw">${bi('عملاتي','My coins')}${IC.chev}</button><button data-tq="ms">${bi('المهام','Missions')}${IC.chev}</button><button data-tq="how">${bi('كيف أكسب','How to earn')}${IC.chev}</button></div>`};
  draw();
  P.addEventListener('click',e=>{const t0=e.target.closest('[data-vt]');if(t0){sel=+t0.dataset.vt;draw();return}const b=e.target.closest('[data-tq]');if(!b)return;const v=b.dataset.tq;if(v==='rw')openPoints();else if(v==='ms')openMissions();else howEarn()})}
-function howEarn(){const sh=sheet(bi('كيف أكسب وأترقى','How to earn and level up'),`<div class="stack"><p class="note" style="margin:0">${bi('<b>العملات:</b> كل ٣٣ د.أ = ٣٥ قطعة، وتزيد مع مستواك ومع Pro.','<b>Coins:</b> every JOD 33 = 35 coins, more with your tier and Pro.')}</p><p class="note" style="margin:0">${bi('<b>المستويات:</b> الفضي: '+jd(50)+' + ٣ مهام. الذهبي: '+jd(150)+' + ٨ مهام، خلال ٩٠ يوماً.','<b>Tiers:</b> Silver: '+jd(50)+' + 3 missions. Gold: '+jd(150)+' + 8 missions, within 90 days.')}</p><p class="note" style="margin:0">${bi('<b>المهام:</b> كل مهمة تعطيك قطعاً وتُحتسب للترقية.','<b>Missions:</b> each one gives you coins and counts toward your next tier.')}</p></div>`,'')}
-function dieSVG(goal,p,done,locked){const n=Math.min(goal,12),cx=56,cy=56,r=47,gap=goal===1?0:7,seg=360/n,k=Math.PI/180;let o='';
- for(let i=0;i<n;i++){const a0=-90+i*seg+gap/2,a1=-90+(i+1)*seg-gap/2;const on=done||(i<Math.round(p*n/goal));const A=[cx+r*Math.cos(a0*k),cy+r*Math.sin(a0*k)],B=[cx+r*Math.cos(a1*k),cy+r*Math.sin(a1*k)];
-  const d=goal===1?`M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}`:`M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${B[0].toFixed(1)} ${B[1].toFixed(1)}`;
-  o+=`<path d="${d}" fill="none" stroke="${on?'url(#vmg)':'rgba(255,255,255,.16)'}" stroke-width="7" stroke-linecap="${goal===1?'butt':'round'}"${locked&&!on?' stroke-dasharray="1 9"':''}/>`}
- return `<svg viewBox="0 0 112 112" class="die"><defs><linearGradient id="vmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--m1)"/><stop offset="1" stop-color="var(--m2)"/></linearGradient></defs>${o}</svg>`}
-function openMissions(){runMissions();let tab='av';const k0=VCOL[(S.tier&&S.tier.k)||'bronze'];
- const P=page(`<div class="vault" id="vlt"><div class="vtop">${backBtn()}<span>${bi('المهام','Missions')}</span></div><div class="mhead"><b class="num" id="mcnt"></b><span>${bi('مهمة منجزة خلال ٩٠ يوماً','missions struck in 90 days')}</span></div><div class="mtabs2" id="mtb"></div><div class="mgrid" id="mls"></div></div>`,null,{ms:1,vault:1});
- P.style.setProperty('--vbg',k0.bg);P.style.setProperty('--m1',k0.m1);P.style.setProperty('--m2',k0.m2);
- const draw=()=>{const L2=MISSIONS.map(m=>({m,st:mState(m)}));const av=L2.filter(x=>!x.st.done&&!x.st.locked),lk=L2.filter(x=>x.st.locked),cp=L2.filter(x=>x.st.done);const ex=(S.mexp||[]).map(e=>({m:MISSIONS.find(m=>m.id===e.id),e})).filter(x=>x.m);
-  P.querySelector('#mcnt').textContent=tierStats().ms;
-  P.querySelector('#mtb').innerHTML=[['av',bi('متاحة','Available'),av.length],['lk',bi('مقفلة','Locked'),lk.length],['cp',bi('مكتملة','Done'),cp.length],['ex',bi('منتهية','Expired'),ex.length]].map(([k,l,n])=>`<button data-mt="${k}" class="${tab===k?'on':''}">${l}<sup class="num">${n}</sup></button>`).join('');
-  const tok=(m,st,mode,extra)=>`<div class="mtoken ${mode}"><div class="mt0">${dieSVG(m.goal,st.p,mode==='cp',mode==='lk')}<span class="me">${m.e}</span>${mode==='lk'?`<span class="ml">${LOCKSVG}</span>`:''}</div><b>${bi(m.ar,m.en)}</b><small>${bi(m.dAr,m.dEn)}</small><div class="mr num">${extra||st.p+' / '+m.goal+' · +'+m.coins}</div></div>`;
-  const list=tab==='av'?av.map(x=>tok(x.m,x.st,'av')):tab==='lk'?lk.map(x=>tok(x.m,x.st,'lk',bi('يُفتح عند ','Unlocks at ')+tierName(tierOf(x.m.tier)))):tab==='cp'?cp.map(x=>tok(x.m,{p:x.m.goal},'cp','+'+x.m.coins+' '+t('pts'))):ex.map(x=>tok(x.m,{p:0},'ex',bi('انتهت ','Expired ')+x.e.month));
-  P.querySelector('#mls').innerHTML=list.join('')||`<p class="vempty">${bi('لا مهام هنا الآن','Nothing here right now')}</p>`};
+function howEarn(){const sh=sheet(bi('كيف أكسب وأترقى','How to earn and level up'),`<div class="stack"><p class="note" style="margin:0">${bi('<b>العملات:</b> كل ٣٣ د.أ = ٣٥ قطعة، وتزيد مع مستواك ومع Pro.','<b>Coins:</b> every JOD 33 = 35 coins, more with your tier and Pro.')}</p>${TIERS.slice(1).map(x=>`<p class="note" style="margin:0"><b>${esc(tierName(x))}:</b> ${esc(jd(x.jd))} + ${x.ms} ${bi('مهام','missions')} · ×${x.mult}${x.bonus>0?' · +'+x.bonus:''}</p>`).join('')}<p class="note" style="margin:0">${bi('كل ذلك خلال ٩٠ يوماً. المهام تعطيك قطعاً وتُحتسب للترقية.','All within 90 days. Missions give you coins and count toward your next tier.')}</p></div>`,'')}
+
+/* --- missions page --- */
+function openMissions(){runMissions();let tab='av';
+ const P=page(`<div class="tl"><div class="phead">${backBtn()}<h3>${bi('المهام','Missions')}</h3></div><div id="mhd"></div><div class="seg" id="mtb" style="margin:14px 16px 4px"></div><div id="mls"></div></div>`,null,{ms:1,tl:1});
+ const draw=()=>{loyApply();const cur=tierIdx(),M=metalOf(TIERS[cur]);P.style.setProperty('--tn',M.tint);P.style.setProperty('--tc',M.col);P.style.setProperty('--ti',M.ink);
+  const L2=MISSIONS.map(m=>({m,st:mState(m)})),av=L2.filter(x=>!x.st.done&&!x.st.locked),lk=L2.filter(x=>x.st.locked),cp=L2.filter(x=>x.st.done),ex=(S.mexp||[]).map(e=>({m:MISSIONS.find(m=>m.id===e.id),e})).filter(x=>x.m);
+  P.querySelector('#mhd').innerHTML=`<div class="mh"><div class="mhn"><b class="num">${tierStats().ms}</b><span>${bi('مهمة منجزة خلال ٩٠ يوماً','missions done in the last 90 days')}</span></div><div class="mht">${coinHTML(30,0,TIERS[cur].k)}<span>${esc(tierName(TIERS[cur]))}</span></div></div>`;
+  P.querySelector('#mtb').innerHTML=[['av',bi('متاحة','Available'),av.length],['lk',bi('مقفلة','Locked'),lk.length],['cp',bi('مكتملة','Done'),cp.length],['ex',bi('منتهية','Expired'),ex.length]].map(([k,l,n])=>`<button data-mt="${k}" aria-pressed="${tab===k}">${l} <small class="num">${n}</small></button>`).join('');
+  const card=(m,st,mode,extra)=>{const T=tierOf(m.tier),Mm=metalOf(T);return `<div class="mc ${mode}"><div class="mci" style="--tn:${Mm.tint};--ti:${Mm.ink}">${micon(m.ic,26)}</div><div class="mcb"><b>${esc(bi(m.ar,m.en))}</b><small>${esc(bi(m.dAr,m.dEn))}</small></div><span class="mcr">${coinHTML(16,0,'bronze')}<i class="num">+${m.coins}</i></span><div class="mcs">${swoosh(mode==='cp'?1:(mode==='lk'||mode==='ex'?0:st.p/m.goal),m.goal,mode==='cp'?'var(--ok)':undefined)}</div><div class="mcf"><span>${extra||''}</span><span class="num">${mode==='cp'?m.goal:st.p} / ${m.goal}</span></div></div>`};
+  const grouped=(arr,mode,ex2)=>TIERS.map(T=>{const g=arr.filter(x=>(TIERS.findIndex(y=>y.k===x.m.tier)<0?TIERS[0].k:x.m.tier)===T.k);if(!g.length)return '';const Mm=metalOf(T);return `<div class="mg"><div class="mgh" style="--ti:${Mm.ink}">${coinHTML(22,0,T.k)}<b>${esc(tierName(T))}</b><small class="num">${g.length}</small></div>${g.map(x=>card(x.m,x.st,mode,ex2?ex2(x):'')).join('')}</div>`}).join('');
+  const out=tab==='av'?grouped(av,'av'):tab==='lk'?grouped(lk,'lk',x=>bi('يُفتح عند ','Unlocks at ')+tierName(tierOf(x.m.tier))):tab==='cp'?grouped(cp,'cp',x=>'+'+x.m.coins+' '+t('pts')):ex.map(x=>card(x.m,{p:0},'ex',bi('انتهت ','Expired ')+x.e.month)).join('');
+  P.querySelector('#mls').innerHTML=out||`<p class="note" style="text-align:center;margin:34px 16px">${bi('لا مهام هنا الآن','Nothing here right now')}</p>`};
  draw();P.addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){tab=b.dataset.mt;draw()}})}
+
+/* ================= owner: loyalty & missions control ================= */
+const METRICS=[['orders',['طلبات مستلمة','Delivered orders']],['places',['مطاعم مختلفة','Different restaurants']],['group',['طلبات من فئة','Orders from a category']],['big',['طلبات بقيمة لا تقل عن (د.أ)','Orders of at least (JD)']],['addr',['عناوين محفوظة','Saved addresses']],['month',['طلبات هذا الشهر (شهرية)','Orders this month (monthly)']]];
+const MGROUPS=[['rest',['مطاعم','Restaurants']],['cafe',['مقاهي','Cafés']],['sweet',['حلويات','Sweets']],['ice',['آيس كريم وعصائر','Ice cream & juices']]];
+const METAL_NAMES={bronze:['برونزي','Bronze'],silver:['فضي','Silver'],gold:['ذهبي','Gold'],platinum:['بلاتيني','Platinum'],ruby:['ياقوتي','Ruby']};
+const loyData=()=>{if(!S.loy)S.loy={tiers:JSON.parse(JSON.stringify(DEF_TIERS)),missions:JSON.parse(JSON.stringify(DEF_MISSIONS))};return S.loy};
+function oLoyalty(){const L0=S.loy||{tiers:DEF_TIERS,missions:DEF_MISSIONS},tiers=L0.tiers.map((x,i)=>[x,i]).sort((a,b)=>a[0].jd-b[0].jd);
+ const tr=tiers.map(([x,i])=>`<button class="lr" data-loy="t:${i}"><span style="flex:none">${coinHTML(34,0,x.k)}</span><span class="t"><b>${esc(tierName(x))}</b><small class="num">${jd(x.jd)} · ${x.ms} ${bi('مهام','missions')} · ×${x.mult}${x.bonus>0?' · +'+x.bonus:''}</small></span>${IC.chev}</button>`).join('');
+ const mr=tiers.map(([T])=>{const g=L0.missions.map((m,i)=>[m,i]).filter(([m])=>(L0.tiers.some(y=>y.k===m.tier)?m.tier:tiers[0][0].k)===T.k);return `<div class="grp"><small>${esc(tierName(T))} · ${g.length}</small><div class="list">${g.map(([m,i])=>`<button class="lr" data-loy="m:${i}" style="${m.on===false?'opacity:.5':''}"><span class="ii" style="color:${metalOf(T).ink}">${micon(m.ic,22)}</span><span class="t"><b>${esc(bi(m.ar,m.en))}</b><small class="num">${m.goal} · +${m.coins} ${t('pts')}${m.on===false?' · '+bi('متوقفة','paused'):''}</small></span>${IC.chev}</button>`).join('')||`<p class="note" style="padding:12px 16px;margin:0">${bi('لا مهام لهذا المستوى بعد','No missions for this tier yet')}</p>`}</div><button class="btn ghost" data-loy="madd" data-tier="${T.k}" style="margin-top:8px">+ ${bi('إضافة مهمة','Add mission')}</button></div>`}).join('');
+ return `<div class="card"><h5>${bi('المستويات','Tiers')}</h5><p class="note" style="margin:0 0 10px">${bi('لكل مستوى: الإنفاق + عدد المهام خلال ٩٠ يوماً، مضاعف العملات، وقطع الترحيب. تُطبَّق التغييرات فوراً.','Each tier: spend + missions within 90 days, coin multiplier and welcome coins. Changes apply immediately.')}</p><div class="list">${tr}</div><button class="btn lapis" data-loy="tadd" style="margin-top:10px">+ ${bi('إضافة مستوى','Add tier')}</button></div>
+ <div class="card"><h5>${bi('المهام لكل مستوى','Missions per tier')}</h5>${mr}</div>
+ <button class="btn line" data-loy="reset" style="margin-top:6px">${bi('استرجاع الإعدادات الافتراضية','Restore defaults')}</button>`}
+function loyAfter(done){loyApply();save();try{runMissions()}catch(e){}head&&head();done&&done()}
+function tierEdit(idx,done){const L0=loyData(),isNew=idx<0,x=isNew?{k:'t'+Date.now().toString(36),metal:'platinum',ar:'',en:'',jd:200,ms:12,mult:1.75,bonus:80,extra:[]}:L0.tiers[idx];
+ const first=!isNew&&L0.tiers.slice().sort((a,b)=>a.jd-b.jd)[0]===x,ex=(x.extra&&x.extra[0])||{};
+ const sh=sheet(isNew?bi('مستوى جديد','New tier'):esc(tierName(x)),`<div class="stack"><div class="grid2"><label class="fld">${bi('الاسم بالعربي','Name (Arabic)')}<input id="tA" value="${esc(x.ar)}"></label><label class="fld">${bi('الاسم بالإنجليزي','Name (English)')}<input id="tE" dir="ltr" value="${esc(x.en)}"></label></div>
+  <label class="fld">${bi('المعدن','Metal')}<select id="tM">${Object.keys(METALS).map(k=>`<option value="${k}" ${k===(x.metal||x.k)?'selected':''}>${esc(bi(METAL_NAMES[k][0],METAL_NAMES[k][1]))}</option>`).join('')}</select></label>
+  <div class="grid2"><label class="fld">${bi('الإنفاق خلال ٩٠ يوماً (د.أ)','Spend in 90 days (JD)')}<input id="tJ" type="number" min="0" step="1" inputmode="decimal" dir="ltr" value="${x.jd}" ${first?'disabled':''}></label><label class="fld">${bi('عدد المهام','Missions needed')}<input id="tS" type="number" min="0" step="1" inputmode="numeric" dir="ltr" value="${x.ms}" ${first?'disabled':''}></label></div>
+  <div class="grid2"><label class="fld">${bi('مضاعف العملات','Coin multiplier')}<input id="tX" type="number" min="1" max="10" step="0.05" inputmode="decimal" dir="ltr" value="${x.mult}"></label><label class="fld">${bi('قطع الترحيب','Welcome coins')}<input id="tB" type="number" min="0" step="1" inputmode="numeric" dir="ltr" value="${x.bonus}"></label></div>
+  <p class="note" style="margin:0">${bi('ميزة إضافية (اختياري)','Extra benefit (optional)')}</p><div class="grid2"><label class="fld">${bi('بالعربي','Arabic')}<input id="xA" value="${esc(ex.ar||'')}"></label><label class="fld">${bi('بالإنجليزي','English')}<input id="xE" dir="ltr" value="${esc(ex.en||'')}"></label></div><label class="fld">${bi('القيمة المعروضة','Shown value')}<input id="xV" dir="ltr" value="${esc(ex.v||'')}" placeholder="✓"></label></div>`,
+  `<div class="${!isNew&&!first?'grid2':''}">${!isNew&&!first?`<button class="btn line" id="tD" style="color:var(--bad)">${bi('حذف المستوى','Delete tier')}</button>`:''}<button class="btn lapis" id="tG">${t('save')}</button></div>`);
+ sh.querySelector('#tG').onclick=()=>{const ar=sh.querySelector('#tA').value.trim(),en=sh.querySelector('#tE').value.trim();if(!ar&&!en){toast(t('needNames'));return}
+  const jdv=first?0:parseFloat(sh.querySelector('#tJ').value),msv=first?0:parseInt(sh.querySelector('#tS').value,10),mu=parseFloat(sh.querySelector('#tX').value),bo=parseInt(sh.querySelector('#tB').value,10);
+  if(!(jdv>=0)||!(msv>=0)||!(mu>=1&&mu<=10)||!(bo>=0)){toast(bi('تحقق من الأرقام','Check the numbers'));return}
+  const xa=sh.querySelector('#xA').value.trim(),xe=sh.querySelector('#xE').value.trim();
+  Object.assign(x,{ar:ar||en,en:en||ar,metal:sh.querySelector('#tM').value,jd:jdv,ms:msv,mult:mu,bonus:bo,extra:(xa||xe)?[{ar:xa||xe,en:xe||xa,v:sh.querySelector('#xV').value.trim()||'✓'}]:[]});
+  if(isNew)L0.tiers.push(x);logA('loyalty','tier '+x.en);toast(bi('تم الحفظ','Saved'));sh.close();loyAfter(done)};
+ const d=sh.querySelector('#tD');if(d)d.onclick=()=>{const low=L0.tiers.slice().sort((a,b)=>a.jd-b.jd)[0];L0.tiers=L0.tiers.filter(y=>y!==x);L0.missions.forEach(m=>{if(m.tier===x.k)m.tier=low.k});logA('loyalty','tier removed '+x.en);sh.close();loyAfter(done)}}
+function missEdit(idx,done,defTier){const L0=loyData(),isNew=idx<0,low=L0.tiers.slice().sort((a,b)=>a.jd-b.jd)[0],m=isNew?{id:'u'+Date.now().toString(36),ic:'target',ar:'',en:'',dAr:'',dEn:'',goal:3,coins:10,tier:defTier||low.k,metric:'orders',param:'',on:true}:L0.missions[idx];
+ const tiersSorted=L0.tiers.slice().sort((a,b)=>a.jd-b.jd);
+ const sh=sheet(isNew?bi('مهمة جديدة','New mission'):esc(bi(m.ar,m.en)),`<div class="stack"><div class="grid2"><label class="fld">${bi('العنوان بالعربي','Title (Arabic)')}<input id="mA" value="${esc(m.ar)}"></label><label class="fld">${bi('العنوان بالإنجليزي','Title (English)')}<input id="mE" dir="ltr" value="${esc(m.en)}"></label></div>
+  <div class="grid2"><label class="fld">${bi('الوصف بالعربي','Description (Arabic)')}<input id="mDa" value="${esc(m.dAr)}"></label><label class="fld">${bi('الوصف بالإنجليزي','Description (English)')}<input id="mDe" dir="ltr" value="${esc(m.dEn)}"></label></div>
+  <label class="fld">${bi('المستوى','Tier')}<select id="mT">${tiersSorted.map(T=>`<option value="${esc(T.k)}" ${T.k===m.tier?'selected':''}>${esc(tierName(T))}</option>`).join('')}</select></label>
+  <label class="fld">${bi('نوع المهمة','What counts')}<select id="mM">${METRICS.map(([k,n])=>`<option value="${k}" ${k===m.metric?'selected':''}>${esc(bi(n[0],n[1]))}</option>`).join('')}</select></label>
+  <label class="fld" id="mPgw">${bi('الفئة','Category')}<select id="mPg">${MGROUPS.map(([k,n])=>`<option value="${k}" ${k===(m.param||'rest')?'selected':''}>${esc(bi(n[0],n[1]))}</option>`).join('')}</select></label>
+  <label class="fld" id="mPnw">${bi('الحد الأدنى للطلب (د.أ)','Minimum order (JD)')}<input id="mPn" type="number" min="1" step="1" inputmode="decimal" dir="ltr" value="${+m.param||15}"></label>
+  <div class="grid2"><label class="fld">${bi('الهدف (عدد المرات)','Goal (times)')}<input id="mG" type="number" min="1" max="999" step="1" inputmode="numeric" dir="ltr" value="${m.goal}"></label><label class="fld">${bi('المكافأة (قطع)','Reward (coins)')}<input id="mC" type="number" min="0" step="1" inputmode="numeric" dir="ltr" value="${m.coins}"></label></div>
+  <label class="fld">${bi('الأيقونة','Icon')}<select id="mI">${Object.keys(MICON).map(k=>`<option value="${k}" ${k===m.ic?'selected':''}>${esc(bi(MIC_NAMES[k][0],MIC_NAMES[k][1]))}</option>`).join('')}</select></label>
+  <label class="sw"><span>${bi('المهمة فعّالة','Mission is active')}</span><input type="checkbox" id="mO" ${m.on===false?'':'checked'}></label></div>`,
+  `<div class="${!isNew?'grid2':''}">${!isNew?`<button class="btn line" id="mD" style="color:var(--bad)">${bi('حذف المهمة','Delete mission')}</button>`:''}<button class="btn lapis" id="mG2">${t('save')}</button></div>`);
+ const vis=()=>{const v=sh.querySelector('#mM').value;sh.querySelector('#mPgw').hidden=v!=='group';sh.querySelector('#mPnw').hidden=v!=='big'};vis();sh.querySelector('#mM').onchange=vis;
+ sh.querySelector('#mG2').onclick=()=>{const ar=sh.querySelector('#mA').value.trim(),en=sh.querySelector('#mE').value.trim();if(!ar&&!en){toast(t('needNames'));return}
+  const g=parseInt(sh.querySelector('#mG').value,10),c=parseInt(sh.querySelector('#mC').value,10);if(!(g>=1&&g<=999)||!(c>=0)){toast(bi('تحقق من الأرقام','Check the numbers'));return}
+  const metric=sh.querySelector('#mM').value,param=metric==='group'?sh.querySelector('#mPg').value:metric==='big'?(parseFloat(sh.querySelector('#mPn').value)||15):'';
+  Object.assign(m,{ar:ar||en,en:en||ar,dAr:sh.querySelector('#mDa').value.trim()||sh.querySelector('#mDe').value.trim(),dEn:sh.querySelector('#mDe').value.trim()||sh.querySelector('#mDa').value.trim(),tier:sh.querySelector('#mT').value,metric,param,goal:g,coins:c,ic:sh.querySelector('#mI').value,on:sh.querySelector('#mO').checked});
+  if(isNew)L0.missions.push(m);logA('loyalty','mission '+m.en);toast(bi('تم الحفظ','Saved'));sh.close();loyAfter(done)};
+ const d=sh.querySelector('#mD');if(d)d.onclick=()=>{L0.missions=L0.missions.filter(y=>y!==m);logA('loyalty','mission removed '+m.en);sh.close();loyAfter(done)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b||!ownerOK())return;const [k,i]=b.dataset.loy.split(':'),d=()=>{const ow=$('.page[data-own]');ow&&ow._draw&&ow._draw()};
+ if(k==='tadd')tierEdit(-1,d);else if(k==='t')tierEdit(+i,d);else if(k==='madd')missEdit(-1,d,b.dataset.tier);else if(k==='m')missEdit(+i,d);
+ else if(k==='reset')confirmSheet(bi('استرجاع الافتراضي','Restore defaults'),bi('سيُعاد ضبط المستويات والمهام إلى الإعدادات الأصلية.','Tiers and missions go back to the original settings.'),bi('استرجاع','Restore'),()=>{S.loy=null;loyAfter(d)})});
 function openPoints(){const P=subPage(t('rewards'),`<div class="card" style="background:linear-gradient(135deg,#fff3e6,#fbdcbb);box-shadow:none"><div class="line"><b style="font-size:17px">${t('myPts')}</b><span style="display:flex;align-items:center;gap:12px">${coinHTML(104,1)}<b class="num" style="color:#8a4416;font-size:32px">${S.pts}</b></span></div><div class="note" style="color:var(--ink-2)">= ${jd(S.pts*COIN)}</div></div>
  <div class="card"><p class="note" style="margin:0;color:var(--ink-2);font-size:14px">${t('ptsHow')}</p></div><div class="card"><h5>${t('history')}</h5>${S.ptsLog.length?S.ptsLog.slice(0,30).map(l=>`<div class="line" style="font-size:14px"><span>${l.w==='late'?'Pro ⏱':l.w==='gift'?'Pro 🎁':l.w==='mission'?bi('مهمة 🎯','Mission 🎯'):l.w==='tier'?bi('ترقية مستوى ⬆️','Tier up ⬆️'):esc(rName(rest(l.w)||{ar:l.w,en:l.w}))}</span><span class="note num">${new Date(l.t).toLocaleDateString(L()==='en'?'en-GB':'ar-JO')}</span><b class="num" style="color:var(--saffron)">+${l.n}</b></div>`).join(''):`<p class="note">${t('noHistory')}</p>`}</div>`)}
 function proCard(){const plan=S.proPlan||'m';return `<div class="procard"><svg class="sw2" viewBox="0 0 160 120"><path d="M10 90 C40 20 80 20 100 60 C120 100 140 60 150 30"/></svg><h3>${t('proT')}</h3>
@@ -1548,13 +1670,14 @@ const OSEC={
  pj:['🗂️',['المشروع','Project'],['نظرة شاملة وتحكم','Overview & controls'],()=>oProject()],
  se:['⚙️',['الإعدادات','Settings'],['الرسوم، الرمز، الصور','Fees, PIN, photos'],()=>oSettings()],
  cl:['🧹',['التنظيف','Clean-up'],['احذف ما لا تريده','Delete what you don’t want'],()=>oClean()],
+ lo:['🏅',['الولاء والمهام','Loyalty & missions'],['المستويات، المهام، العملات','Tiers, missions, coins'],()=>oLoyalty()],
  vs:['👁️',['الزوار','Visitors'],['مَن فتح التطبيق وبأي ساعة','Who opened the app & when'],()=>oVisits()],
  cd:['☁️',['السحابة','Cloud'],['Supabase والمزامنة','Supabase & sync'],()=>oCloud()],
  lg:['📜',['السجل','Activity log'],['آخر الأحداث','Recent activity'],()=>oLog()]};
 function oMenu(){const live=S.orders.filter(o=>o.status==='live').length,nw=S.partners.filter(p=>!p.st||p.st==='new').length;const bd={or:live,pa:nw};
  const tl=k=>{const s=OSEC[k];return `<button class="otile" data-ot="${k}"><span class="ic">${s[0]}</span><b>${bi(s[1][0],s[1][1])}</b><small>${bi(s[2][0],s[2][1])}</small>${bd[k]?`<span class="nb">${bd[k]}</span>`:''}</button>`};
  const grp=(h,ks)=>`<h6>${h}</h6><div class="ogrid">${ks.map(tl).join('')}</div>`;
- return `<div class="omenu">${grp(bi('العمل','Business'),['ov','vs','or','st','fi'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','cd','se','cl','lg'])}</div>`}
+ return `<div class="omenu">${grp(bi('العمل','Business'),['ov','vs','or','st','fi','lo'])}${grp(bi('الكتالوج والناس','Catalog & people'),['re','pa','cu'])}${grp(bi('النظام','System'),['pj','cd','se','cl','lg'])}</div>`}
 
 const TL={oStats:['الإحصائيات','Statistics'],oProject:['المشروع','Project']};
 let OD='all',OQ='',SP='w',SM='n';
