@@ -757,7 +757,7 @@ const sites=r=>[{area:r.area,city:r.city,st:r.st,bl:r.bl,lat:r.lat,lng:r.lng},..
 const rest=k=>R.find(r=>r.k===k)||(S.archive||[]).find(r=>r.k===k);
 const tags=r=>!r.items.length?r.tags.slice(0,3):L()==='en'?[...new Set(r.items.map(i=>kindName(i.img)))].slice(0,3):r.tags.slice(0,3);
 /* ================= state ================= */
-const DEF={lang:null,user:null,addrs:[],pts:0,ptsLog:[],pro:null,proSaved:0,notif:{orders:true,offers:true},theme:'auto',cart:null,orders:[],accounts:[],partners:[],rating:0,photoMode:false,unavail:'call',pay:'cash',cutlery:false,lastGift:'',missions:{},tier:null,tierBonus:{},mexp:[],mlast:''};
+const DEF={lang:null,user:null,addrs:[],pts:0,ptsLog:[],pro:null,proSaved:0,notif:{orders:true,offers:true},theme:'auto',cart:null,park:{},orders:[],accounts:[],partners:[],rating:0,photoMode:false,unavail:'call',pay:'cash',cutlery:false,lastGift:'',missions:{},tier:null,tierBonus:{},mexp:[],mlast:''};
 const cloneDEF=()=>JSON.parse(JSON.stringify(DEF));
 try{S=Object.assign(cloneDEF(),JSON.parse(localStorage.getItem('orvan2')||'{}'))}catch(e){S=cloneDEF()}
 try{if(S.keep===false&&S.user&&!sessionStorage.getItem('orvan_s')){S.user=null;S.cloud=null}}catch(e){}
@@ -1114,7 +1114,10 @@ function itemSheet(rk,ii){const r=rest(rk);let cur=ii,it=r.items[cur],q=1;const 
   if(e.target.closest('#iAdd')){for(let i=0;i<q;i++)addToCart(rk,cur,i===0?sh.querySelector('#iAdd'):null,true);toast(t('added'));sh.close();refreshAddBtns()}}}
 function refreshAddBtns(){$$('[data-add]').forEach(a=>{const [rk,ii]=a.dataset.add.split(':');a.outerHTML=addBtn(rk,+ii)})}
 /* ================= cart ================= */
-function addToCart(rk,ii,from,quiet){{const r0=rest(rk),i0=r0&&r0.items[ii];if(!i0||i0.np||i0.off)return}if(S.cart&&S.cart.r!==rk&&S.cart.items.length){toast(t('cartOther'));S.cart=null}
+function swapCart(rk){if(S.cart&&S.cart.items.length)(S.park=S.park||{})[S.cart.r]=S.cart;S.cart=null;if(S.park&&S.park[rk]){S.cart=S.park[rk];delete S.park[rk]}}
+function nextCart(){if(!S.cart&&S.park){const k=Object.keys(S.park).find(x=>S.park[x]&&S.park[x].items.length&&rest(x));if(k){S.cart=S.park[k]}Object.keys(S.park).forEach(x=>{if(!S.park[x]||!S.park[x].items.length||!rest(x)||S.cart&&S.cart.r===x)delete S.park[x]})}}
+function dropCart(rk){if(S.cart&&S.cart.r===rk)S.cart=null;if(S.park)delete S.park[rk];nextCart()}
+function addToCart(rk,ii,from,quiet){{const r0=rest(rk),i0=r0&&r0.items[ii];if(!i0||i0.np||i0.off)return}if(S.cart&&S.cart.r!==rk&&S.cart.items.length){swapCart(rk);toast(bi('السلة السابقة محفوظة، تقدر تطلب من كل مطعم لحاله','Your other cart is saved; you can order from each store separately'))}
  if(!S.cart)S.cart={r:rk,items:[]};const c=S.cart.items.find(x=>x.i===ii);if(c)c.q++;else S.cart.items.push({i:ii,q:1});save();cartBar();vibe();if(from)fly(from)}
 function fly(from){if(still()||!from)return;const a=from.getBoundingClientRect(),b=$('#cartBtn').getBoundingClientRect();if(!b.width)return;const d=document.createElement('i');d.className='drop';document.body.appendChild(d);
  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+30,y1=b.top+b.height/2;
@@ -1124,7 +1127,7 @@ function totals(usePts){const c=S.cart;if(!c||!c.items.length)return null;const 
  const cu=usePts?Math.min(S.pts,Math.floor(sub*.5/COIN+1e-9)):0;const red=Math.round(cu*COIN*100)/100;const total=Math.max(0,sub+del+svc-red);
  const pts=Math.floor(sub*35/33*tierMult()*(proOn()?2:1)+1e-9);const proSave=proOn()?(base-del)+stdSvc:0;const wouldSave=(sub>=C().proMin?base:base/2)+stdSvc;
  return {r,sub,base,del,svc,red,cu,total,pts,proSave,wouldSave}}
-function cartBar(){const n=S.cart?S.cart.items.reduce((a,c)=>a+c.q,0):0;const T=totals();$('#cCnt').textContent=n;$('#cTot').textContent=T?jd(T.sub):'';$('#cbar').classList.toggle('hide',!n)}
+function cartBar(){nextCart();const cs=[S.cart,...Object.values(S.park||{})].filter(c=>c&&c.items.length&&rest(c.r));const n=cs.reduce((a,x)=>a+x.items.reduce((b,c)=>b+c.q,0),0);const sub=cs.reduce((a,x)=>{const r=rest(x.r);return a+x.items.reduce((b,c)=>b+(r.items[c.i]?r.items[c.i].p*c.q:0),0)},0);$('#cCnt').textContent=n;$('#cTot').textContent=n?jd(sub):'';$('#cbar').classList.toggle('hide',!n)}
 $('#cartBtn').onclick=e=>openCart(e.currentTarget);
 function mapStrip(){return `<div class="mapstrip"><svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMid slice"><defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs><rect width="400" height="96" fill="url(#g)"/><path d="M-10 70 C80 40 140 90 220 52 S350 20 420 40" fill="none" stroke="var(--mist-2)" stroke-width="14" stroke-linecap="round"/><path d="M60 -10 C80 30 70 60 110 110" fill="none" stroke="var(--mist-2)" stroke-width="10"/><g transform="translate(200 44)"><circle r="16" fill="var(--lapis)" opacity=".18"/><path d="M0 10s-9-7.5-9-14a9 9 0 0 1 18 0c0 6.5-9 14-9 14z" fill="var(--lapis)" transform="translate(0 -6)"/><circle cy="-10" r="3.2" fill="#fff"/></g></svg></div>`}
 function openCart(from){if(!S.cart||!S.cart.items.length){toast(t('cartEmpty'));return}let use=false;
@@ -1132,6 +1135,7 @@ function openCart(from){if(!S.cart||!S.cart.items.length){toast(t('cartEmpty'));
  const draw=()=>{const T=totals(use);if(!T){closePage(P);return}const r=T.r,a=addr(),e=etaRange(r);const n=nearest(r);
   const missing=!a?'noAddr':(!a.street||!a.building)?'addDetails':'';const under=T.sub<C().min;
   P.querySelector('#cbody').innerHTML=`
+  ${(()=>{const o=Object.keys(S.park||{}).filter(k=>S.park[k]&&S.park[k].items.length&&rest(k));return o.length?`<div class="card"><div class="meta"><span class="tag">${bi('سلة','Cart')}: ${esc(rName(r))}</span>${o.map(k=>`<button class="tag" data-sw="${k}">${esc(rName(rest(k)))} · ${S.park[k].items.reduce((a,c)=>a+c.q,0)}</button>`).join('')}</div><small class="muted">${bi('كل مطعم بطلب منفصل','Each store is a separate order')}</small></div>`:''})()}
   <div class="card"><h5><span>${t('deliverHere')}</span><button class="link" id="chAddr">${t('change')}</button></h5>${mapStrip()}
    ${a?`<b>${esc(labelName(a.label))} · ${esc(areaName(a.area))}${cm()}${esc(cityLabel(a.city))}</b><div class="note">${esc([a.street,a.building,a.floor].filter(Boolean).join(cm()))}${a.notes?' · '+esc(a.notes):''}</div>`:''}
    ${missing?`<div class="warn">${svg(IC.info)}<span>${t(missing)}</span></div>`:''}
@@ -1156,7 +1160,8 @@ function openCart(from){if(!S.cart||!S.cart.items.length){toast(t('cartEmpty'));
    ${T.pts?`<div class="line" style="font-size:13px;color:#8a4416"><span>${t('earn')}</span><b class="num">+${T.pts} ${t('pts')}</b></div>`:`<div class="line" style="font-size:12px;color:var(--ink-3)"><span>${L()==='en'?'35 coins for every JOD 33':'35 قطعة لكل 33 د.أ'}</span></div>`}</div>`;
   const btn=P.querySelector('#goReview');btn.innerHTML=`${t('review')} · <span class="num">${jd(T.total)}</span>`;btn.disabled=!!missing&&missing==='noAddr'||under;P.dataset.missing=missing;P._T=T};
  draw();
- P.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-q]')){const [k,d]=b.dataset.q.split(':').map(Number);S.cart.items[k].q+=d;if(S.cart.items[k].q<=0)S.cart.items.splice(k,1);if(!S.cart.items.length)S.cart=null;save();cartBar();draw();return}
+ P.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-q]')){const [k,d]=b.dataset.q.split(':').map(Number);S.cart.items[k].q+=d;if(S.cart.items[k].q<=0)S.cart.items.splice(k,1);if(!S.cart.items.length){S.cart=null;nextCart()}save();cartBar();draw();return}
+  if(b=e.target.closest('[data-sw]')){swapCart(b.dataset.sw);save();cartBar();draw();return}
   if(b=e.target.closest('[data-un]')){S.unavail=b.dataset.un;save();draw();return}
   if(b=e.target.closest('[data-pay]')){S.pay=b.dataset.pay;save();draw();return}
   if(e.target.closest('#chAddr')){addrPicker(draw);return}
@@ -1185,7 +1190,7 @@ function placeOrder(T){const r=T.r,n=nearest(r),f=baseFee(r);const now=Date.now(
  const tr=TRAVEL[band(n)];const accept=rnd(60,150)*1e3;const prepMs=rnd(prep[0],prep[1])*6e4;const pickup=rnd(2,5)*6e4;const travel=Math.max(6,rnd(tr[0],tr[1])-(proOn()?3:0))*6e4;
  const o={id:'OR'+String(now).slice(-6),r:r.k,cust:S.user?{n:S.user.name,p:S.user.phone}:null,branch:n,items:S.cart.items.map(c=>({...c})),noteRest:S.cart.noteRest||'',noteDriver:S.cart.noteDriver||'',unavail:S.unavail,pay:S.pay,sub:T.sub,del:T.del,svc:T.svc,red:T.red,total:T.total,pts:T.pts,proSave:T.proSave,
   addr:{...addr()},at:now,t1:now+accept,t2:now+accept+prepMs+pickup,t3:now+accept+prepMs+pickup+travel,promised:now+accept+prepMs+pickup+travel,driver:DRIVERS[Math.floor(Math.random()*DRIVERS.length)],plate:Math.floor(rnd(10,99))+'-'+Math.floor(rnd(10000,99999)),seen:0,status:'live'};
- if(T.cu)S.pts-=T.cu;if(proOn())S.proSave=(S.proSave||0)+T.proSave;S.orders.unshift(o);cloudPushOrder(o);S.cart=null;save();cartBar();head();badge();
+ if(T.cu)S.pts-=T.cu;if(proOn())S.proSave=(S.proSave||0)+T.proSave;S.orders.unshift(o);cloudPushOrder(o);S.cart=null;nextCart();save();cartBar();head();badge();
  push('Orvan · '+t('stage0'),`${rName(r)} · ${o.id}`);logA('order',o.id+' · '+r.en+' · '+o.total.toFixed(2));openTrack(o.id)}
 function stageOf(o,now=Date.now()){if(o.status==='cancelled')return -1;return now<o.t1?0:now<o.t2?1:now<o.t3?2:3}
 function tick(){let ch=false;S.orders.forEach(o=>{if(o.status!=='live')return;const s=stageOf(o);if(s>o.seen){o.seen=s;ch=true;const r=rest(o.r);
@@ -1869,7 +1874,7 @@ function openRMgr(k,onClose){const r=R.find(x=>x.k===k);if(!r)return;
   if(e.target.closest('[data-ai]')){itemEdit(r,-1,draw);return}
   if(b=e.target.closest('[data-ei]')){itemEdit(r,+b.dataset.ei,draw);return}
   if(e.target.closest('[data-rm2]')){const sh=sheet(t('rRemove'),`<p style="color:var(--ink-2)">${esc(rName(r))}</p><p class="note">${t('rRemoveQ')}</p>`,`<div class="grid2"><button class="btn ghost" id="rmNo">${t('edit')}</button><button class="btn" id="rmYes" style="background:var(--bad);color:#fff">${t('rRemove')}</button></div>`);sh.querySelector('#rmNo').onclick=()=>sh.close();
-   sh.querySelector('#rmYes').onclick=()=>{R=R.filter(x=>x.k!==k);(S.archive=S.archive||[]).unshift(r);if(S.hidden)delete S.hidden[k];if(S.cart&&S.cart.r===k)S.cart=null;saveDB();logA('rest','removed '+r.en);cartBar();sh.close();closePage(P);toast(t('rRemovedOk'));home();const ow=$('.page[data-own]');if(ow&&ow._draw)ow._draw()}}})
+   sh.querySelector('#rmYes').onclick=()=>{R=R.filter(x=>x.k!==k);(S.archive=S.archive||[]).unshift(r);if(S.hidden)delete S.hidden[k];dropCart(k);saveDB();logA('rest','removed '+r.en);cartBar();sh.close();closePage(P);toast(t('rRemovedOk'));home();const ow=$('.page[data-own]');if(ow&&ow._draw)ow._draw()}}})
  return P}
 function itemEdit(r,idx,after){const it=idx>=0?r.items[idx]:{ar:'',en:'',p:'',img:'sandwich',s:t('iSection'),off:false};
  const sh=sheet(idx>=0?esc(iName(it)):t('addItem'),`<div class="stack"><label class="fld">${t('iAr')}<input id="iA" value="${esc(it.ar)}"></label><label class="fld">${t('iEn')}<input id="iE" dir="ltr" value="${esc(it.en)}"></label>
@@ -1883,7 +1888,7 @@ function itemEdit(r,idx,after){const it=idx>=0?r.items[idx]:{ar:'',en:'',p:'',im
   const n={ar:ar||en,en:en||ar,p:Math.round(p*100)/100,img:sh.querySelector('#iK').value,s:sh.querySelector('#iS').value.trim()||t('iSection'),ia:sh.querySelector('#iIA').value.trim(),ie:sh.querySelector('#iIE').value.trim(),off:!sh.querySelector('#iV').checked};
   {const g0=sh.querySelector('#iG').value.trim(),va=sh.querySelector('#iVa').value.trim(),ve=sh.querySelector('#iVe').value.trim();n.g=g0||undefined;n.vl=(g0&&(va||ve))?{ar:va||ve,en:ve||va}:undefined;if(it.np&&p>0){n.off=false;n.np=false}}
   if(idx>=0)Object.assign(it,n);else r.items.push(n);saveDB();logA('rest','menu '+r.en);toast(t('iSaved'));sh.close();home();after&&after()};
- const d=sh.querySelector('#iD');if(d)d.onclick=()=>{r.items.splice(idx,1);if(S.cart&&S.cart.r===r.k)S.cart=null;saveDB();cartBar();sh.close();home();after&&after()}}
+ const d=sh.querySelector('#iD');if(d)d.onclick=()=>{r.items.splice(idx,1);dropCart(r.k);saveDB();cartBar();sh.close();home();after&&after()}}
 /* CSV import / export */
 function parseCSV(s){const rows=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','||c=='\t'){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&s[i+1]=='\n')i++;row.push(f);if(row.some(x=>x.trim()))rows.push(row);row=[];f=''}else f+=c}row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows}
 function cityCode(v){v=(v||'').trim();const l=v.toLowerCase();if(/balqa|balqaa|البلقاء|بلقاء/i.test(v))return 'salt';for(const [c,n] of Object.entries(CITY_OF))if(c===l||n[0]===v||n[1].toLowerCase()===l)return c;return 'amman'}
